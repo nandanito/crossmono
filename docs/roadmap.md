@@ -80,6 +80,9 @@ Acceptance criteria:
       `0.2.0-rc.2` to `0.2.0` over Wi-Fi passed. Not tested: a Bluetooth page turner (no device) and the Lite.
 - [x] `0.2.0-rc.1` (2026-11-11) and `0.2.0-rc.2` (2026-11-12) published as GitHub pre-releases.
 - [x] `0.2.0` published (2026-11-12, tag on `fb6931ea`).
+- [ ] `0.2.1`, fixes only: the power button works while File Transfer runs its server and during downloads
+      ([#25](https://github.com/nandanito/crossmono/issues/25), device-tested 2026-12-07). `0.2.1-rc.1`, then the
+      checklist items it touches (Power, Network, Navigation) and an update over Wi-Fi from `0.2.0`, then `0.2.1`.
 
 Moved out of 0.2.0 ([0014](decisions/0014-cues-and-keys.md)): the model badge on Home (to 0.3.0), IMU rotation
 (left to CrossPoint) and the RTC timer wake (with the first feature that needs it; CrossPoint PR #3820 is an ESP

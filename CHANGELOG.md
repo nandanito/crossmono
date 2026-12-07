@@ -9,6 +9,23 @@ section: the release page does not resolve links relative to the repository.
 
 ## [Unreleased]
 
+### Upstream
+
+- CrossPoint base: 2.0.0 (`42d58daa`)
+- FreeInk SDK: `6a208c0`, ahead of the base's `5e94fe7`. It is the commit CrossPoint `develop` pins. For the
+  PaperMono it also brings the SDK's touch bring-up fix (CrossMono's own fix for #4 stays until the next sync), a
+  Bluetooth connect fix, and no repeated request after connecting.
+- Changes in CrossPoint 2.0.0: <https://github.com/crosspoint-reader/crosspoint-reader/releases/tag/2.0.0>
+
+## [0.2.1-rc.1] - 2026-12-07
+
+The release candidate for 0.2.1, which fixes one bug: the power button now works while File Transfer runs its
+server and during downloads (under Fixed). Install it by hand from the install page's test build or with esptool;
+updates over Wi-Fi do not offer release candidates. A USB install erases the Bluetooth pairings and the keys of
+protected books; books, settings and Wi-Fi networks on the SD card stay.
+
+**Tested on the full PaperMono only.** The PaperMono-Lite has not been tested yet.
+
 ### Fixed
 
 - A click on the power button usually did nothing while File Transfer ran its server, so the device could not be
@@ -25,6 +42,8 @@ section: the release page does not resolve links relative to the repository.
   PaperMono it also brings the SDK's touch bring-up fix (CrossMono's own fix for #4 stays until the next sync), a
   Bluetooth connect fix, and no repeated request after connecting.
 - Changes in CrossPoint 2.0.0: <https://github.com/crosspoint-reader/crosspoint-reader/releases/tag/2.0.0>
+- Not merged yet: CrossPoint 2.1.0rc (2026-11-25). 0.2.1 carries one fix only; the merge comes in a later
+  release.
 
 ## [0.2.0] - 2026-11-12
 
