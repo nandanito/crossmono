@@ -87,8 +87,8 @@ Every screen must be possible to leave.
 - [ ] Settings → Reader → Manage Fonts lists the fonts and downloads one. The list and the font come from GitHub,
       like updates.
 - [ ] OTA from the previous release to this one (final releases only; candidates are installed by hand). 0.1.0 and
-      0.2.0-rc.1 cannot update over Wi-Fi ([ADR 0015](decisions/0015-sdk-pin-ahead-of-a-release.md)), so for 0.2.0
-      start from 0.2.0-rc.2.
+      0.2.0-rc.1 cannot update over Wi-Fi ([ADR 0015](decisions/0015-sdk-pin-ahead-of-a-release.md)): start from a
+      later version.
 - [ ] After OTA, settings and reading progress are kept.
 
 ## Model-specific
