@@ -62,7 +62,9 @@ Every screen must be possible to leave.
 - [ ] Touch works after every wake: five times, click the power button to sleep, wait about 15 s, click to wake,
       tap. Home must not show the four key hints at the bottom, which appear when the firmware found no touch
       controller (GitHub #4).
-- [ ] Long hold of the power button still enters download mode (PMIC behaviour, needed for recovery).
+- [ ] A hold of the power button for about 3-4 s still enters download mode (PMIC behaviour, needed for
+      recovery): the device shows up on USB and `esptool ... --before no-reset chip-id` answers. A much longer
+      hold (6-8 s in the 0.2.1-rc.1 test) turned the device off instead.
 
 ## Display and light
 
