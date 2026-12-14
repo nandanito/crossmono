@@ -171,6 +171,7 @@ conflict, CrossPoint changed the file, so take CrossPoint's version. Before the 
 | Files | From | Why |
 |---|---|---|
 | `licenses/*.txt` (all but `licenses/README.md`) | `136c2655` (crosspoint-reader#4064), unchanged on `develop` since | Licence texts for the release licence file ([ADR 0009](decisions/0009-install.md), addendum 2026-11-06). `README.md` is left out: it describes CrossPoint's release script |
+| `.github/workflows/pr-formatting-check.yml` | `4a5b7ce9` (CrossPoint `develop`, 2026-12-04) | Since 2026-12-02 GitHub blocks the `pull_request_target` trigger by default in public repositories, so the PR title check no longer started; the copy uses `pull_request` |
 
 ## Files we own outright
 
