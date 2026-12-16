@@ -11,7 +11,7 @@ struct CueFrame {
   bool usbDrive;  // USB drive mode
 };
 
-// Call once in setup(), after the settings are loaded and mono::beginInput() has brought up the IO expander.
+// Call once in setup(), after the settings are loaded and gpio.begin() has brought up the IO expander.
 void beginCues();
 // Call on every loop pass, before the USB drive mode early return.
 void updateCues(const HalGPIO& gpio, const CueFrame& frame);

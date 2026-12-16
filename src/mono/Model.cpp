@@ -79,7 +79,7 @@ bool holdLoRaPowerOff() {
 void probeAtBoot() {
 #if FREEINK_DEVICE_PAPERMONO
   const unsigned long start = millis();
-  freeink::papermono::ensureBooted();  // already done by mono::beginInput(); cached
+  freeink::papermono::ensureBooted();  // already done by gpio.begin(); cached
 
   const bool expanderOk = holdExpanderRadioPinsLow() && ioe1::write(IOE1_NFC_POWER, true);
   const unsigned long nfcPowerOn = millis();
