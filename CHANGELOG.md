@@ -9,13 +9,22 @@ section: the release page does not resolve links relative to the repository.
 
 ## [Unreleased]
 
+### Changed
+
+- CrossMono is now based on CrossPoint 2.1.0 (under Upstream). CrossPoint's own changes are in its release notes.
+- Touch after a wake or restart now relies on the FreeInk SDK's fix; CrossMono's own workaround is removed
+  ([#4](https://github.com/nandanito/crossmono/issues/4)).
+
+### Fixed
+
+- Check for Updates could rarely restart the device with "Required to lock TCPIP core functionality" right after
+  Wi-Fi connected. CrossPoint 2.1.0 fixes it in the Arduino framework's name lookup.
+
 ### Upstream
 
-- CrossPoint base: 2.0.0 (`42d58daa`)
-- FreeInk SDK: `6a208c0`, ahead of the base's `5e94fe7`. It is the commit CrossPoint `develop` pins. For the
-  PaperMono it also brings the SDK's touch bring-up fix (CrossMono's own fix for #4 stays until the next sync), a
-  Bluetooth connect fix, and no repeated request after connecting.
-- Changes in CrossPoint 2.0.0: <https://github.com/crosspoint-reader/crosspoint-reader/releases/tag/2.0.0>
+- CrossPoint base: 2.1.0 (`67cd59b8`)
+- FreeInk SDK: `f588436f`, the commit CrossPoint 2.1.0 pins.
+- Changes in CrossPoint 2.1.0: <https://github.com/crosspoint-reader/crosspoint-reader/releases/tag/2.1.0>
 
 ## [0.2.1] - 2026-12-14
 
