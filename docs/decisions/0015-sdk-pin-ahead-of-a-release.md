@@ -87,6 +87,12 @@ For 0.2.0: the pin moves from `5e94fe7` to `6a208c0`, and 0.2.0 gets a second ca
 - The fix allows 8,192 bytes of response headers in all. GitHub's 302 has about 5.7 KB now; if it grows past the
   budget, the updater fails again, and the fix belongs in the SDK.
 
+## Addendum 2026-12-16: the exception ended
+
+At the CrossPoint 2.1.0 sync (`chore: sync CrossPoint 2.1.0`, base `67cd59b8`) the pin became CrossPoint's again:
+2.1.0 pins `f588436f`, which contains `6a208c0`. The touch bring-up carry went at the same sync, as planned above. The
+rule of this record stays for the next time a release needs an SDK fix that CrossPoint has not released.
+
 ## Sources
 
 - Serial log of the 0.2.0-rc.1 checklist run, 2026-11-11 21:19-21:20 (`[OTA]`, `[HTTP]` lines), and the record in

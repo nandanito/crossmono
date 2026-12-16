@@ -8,8 +8,8 @@ GPLv3 statement), LICENSE, THIRD-PARTY-NOTICES, and then the full texts that THI
 when a text is missing, or when .pio/libdeps/<env> holds a library that is not listed here, so a new library
 cannot ship without its licence. package_release.py checks the file with check().
 
-licenses/*.txt are CrossPoint's texts, copied ahead of the sync that brings them. CrossPoint's
-scripts/build_release_license.py replaces this script at that sync (docs/upstream-sync.md).
+licenses/*.txt are CrossPoint's texts (its licenses/ folder since the 2.1.0 sync). CrossPoint's
+scripts/build_release_license.py is to replace this script in its own PR (docs/upstream-sync.md).
 """
 
 from __future__ import annotations

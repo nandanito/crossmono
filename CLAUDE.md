@@ -39,7 +39,7 @@ record that supersedes it.
 | 0012 | Model probe = NFC identity register only (M5Stack's sequence), once per boot, no NVS; radio pins held low at boot; shown in About, on Home from the 0.3.0 badge (0014); replaces 0003's probe bullet |
 | 0013 | 0.1.0 ships with the Lite marked untested (no device; on backorder); reports welcome after the release; replaces the Lite-tester gate in 0003 and 0012; no 0.1.0 announcement, the tester request moves to 0.2.0 |
 | 0014 | 0.2.0 = Home from the keys (#5), LED and sound cues, `crossmono.local` (#16); SDK's `LedManager`/`Buzzer`, policy in `src/mono/`, no `lib/mono-*` drivers; badge → 0.3.0; rotation and RTC timer wake out |
-| 0015 | SDK pin = the base's, unless a release needs a fix it lacks: then the commit CrossPoint `develop` pins, recorded; 0.2.0 pins `6a208c0` (GitHub download headers) |
+| 0015 | SDK pin = the base's, unless a release needs a fix it lacks: then the commit CrossPoint `develop` pins, recorded; 0.2.0 pins `6a208c0` (GitHub download headers); back on CrossPoint's pin since the 2.1.0 sync |
 
 Plans: [docs/roadmap.md](docs/roadmap.md) (the root `ROADMAP.md` is CrossPoint's). Versions:
 [VERSIONING.md](VERSIONING.md). Releases: [RELEASING.md](RELEASING.md). Upstream merges:
@@ -104,23 +104,23 @@ bin/clang-format-fix                               # format; needs clang-format 
 ~/.platformio/penv/bin/esptool --chip esp32s3 write-flash 0x0 <full.bin>   # full flash, erases NVS (esptool 5.3)
 ```
 
-Release image after the CrossPoint 2.0.0 sync: 5,387,152 B (64.7 % of a 0x7F0000 slot, 82.2 % of upstream's
-0x640000 slot). At the bootstrap base it was 5,360,752 B.
+Release image after the CrossPoint 2.1.0 sync: 5,360,944 B (64.4 % of a 0x7F0000 slot, 81.8 % of upstream's
+0x640000 slot). CrossMono 0.2.1 on CrossPoint 2.0.0 was 5,393,024 B.
 
 ## Verify before relying
 
 Earlier notes got these wrong. Check the source instead of trusting a summary:
 
 - **SD bus is 4-bit SDMMC.** The SDK profile sets bus width 4
-  (`freeink-sdk/libs/hardware/BoardConfig/include/BoardConfig.h:1208`). The comment "Native 1-bit SDMMC" in
-  `platformio.ini:596` is out of date. The card mounts MBR partition 1 only. The data clock is 40 MHz since SDK
-  `5e94fe7` (`freeink-sdk/libs/hardware/SDCardManager/src/SdmmcBlockDevice.cpp:52`); before, it was 20 MHz.
+  (`freeink-sdk/libs/hardware/BoardConfig/include/BoardConfig.h:1226`). The comment "Native 1-bit SDMMC" in
+  `platformio.ini:683` is out of date. The card mounts MBR partition 1 only. The data clock is 40 MHz since SDK
+  `5e94fe7` (`freeink-sdk/libs/hardware/SDCardManager/src/SdmmcBlockDevice.cpp:54`); before, it was 20 MHz.
 - **Grey is 3-level.** The panel is sold as 4-grey, but the SDK driver offers 3-level overlay grey only.
-- **Input is two keys plus touch.** `InputStyle::DigitalTwoButton` (`BoardConfig.h:1186`): KEY1 (GPIO2) → Up,
+- **Input is two keys plus touch.** `InputStyle::DigitalTwoButton` (`BoardConfig.h:1204`): KEY1 (GPIO2) → Up,
   KEY2 (GPIO3) → Down; hold 650 ms → Back / Confirm; both keys → `BTN_POWER` in the SDK, which CrossMono turns into
   Home (`src/mono/KeyChord.h`). The power button is a PMIC click, polled. There is no Home key.
-- **Text anti-aliasing is on by default** (`src/CrossPointSettings.h:298`).
-- **The IMU is already supported** at the pinned SDK (`BoardConfig.h:1215`, BMI270), and CrossPoint's tilt page
+- **Text anti-aliasing is on by default** (`src/CrossPointSettings.h:303`).
+- **The IMU is already supported** at the pinned SDK (`BoardConfig.h:1233`, BMI270), and CrossPoint's tilt page
   turn shows when the IMU probe succeeds; it worked on the full model in the PR #10 device test. The BMI270
   power-down after a failed start (SDK PR #159, `f676024`) is in the pin since the 2.0.0 sync; it was not at the
   bootstrap base, although ADR 0008 said so (erratum 2026-11-05). Check both models before writing IMU code.
@@ -130,7 +130,7 @@ Earlier notes got these wrong. Check the source instead of trusting a summary:
 - **The firmware image is GPLv3 as a whole**, because it links wolfSSL (GPLv2 or later); the code is MIT.
   `THIRD-PARTY-NOTICES` lists every bundled component ([ADR 0011](docs/decisions/0011-community-launch.md),
   addendum 2026-11-05).
-- Line numbers in this section are at CrossPoint base `42d58daa` (`2.0.0`) and, under `freeink-sdk/`, at SDK
-  `6a208c0` ([ADR 0015](docs/decisions/0015-sdk-pin-ahead-of-a-release.md)).
+- Line numbers in this section are at CrossPoint base `67cd59b8` (`2.1.0`) and, under `freeink-sdk/`, at SDK
+  `f588436f`.
   Elsewhere in the docs (ADRs, the seams table) they are at the bootstrap base `60d3c8bb`. They drift after each
   sync.

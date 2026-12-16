@@ -39,8 +39,8 @@ constexpr const char* modelSourceName(const ModelSource source) {
   return source == ModelSource::Detected ? "detected" : "manual";
 }
 
-// Probes for the NFC chip and holds the radio pins low. Call once in setup(), after mono::beginInput() has brought up
-// the IO expander. Does nothing on other boards.
+// Probes for the NFC chip and holds the radio pins low. Call once in setup(), after gpio.begin() has brought up the IO
+// expander. Does nothing on other boards.
 void probeAtBoot();
 
 // PaperMono builds only. They read the override setting on every call, so a change applies at once.

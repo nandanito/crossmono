@@ -417,14 +417,14 @@ class RepositoryTexts(unittest.TestCase):
             with self.subTest(text=text[:50]):
                 self.assertIn(text, notices)
 
-    def test_carried_licences_are_crosspoints(self):
-        # licenses/*.txt are CrossPoint's files from 136c2655, unchanged, so the sync merges them cleanly.
+    def test_licences_folder_is_crosspoints(self):
+        # licenses/ is CrossPoint's folder; this script reads the .txt files named in it.
         names = sorted(path.name for path in (ROOT / "licenses").iterdir())
         self.assertEqual(
             names,
             sorted(
                 ["Apache-2.0.txt", "GPL-3.0.txt", "LGPL-2.1.txt", "LGPL-3.0.txt", "LPPL-1.3c.txt", "borrowed-code.txt"]
-                + ["fonts.txt", "hyphenation.txt", "platform.txt"]
+                + ["fonts.txt", "hyphenation.txt", "platform.txt", "README.md"]
             ),
         )
 

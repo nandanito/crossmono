@@ -106,6 +106,9 @@ Acceptance criteria:
       [0014](decisions/0014-cues-and-keys.md)).
 - [ ] Opt-in "release candidate" update channel.
 
+Built on CrossPoint 2.1.0: synced on 2026-12-16 to `67cd59b8`, FreeInk SDK `f588436f`
+([upstream-sync.md](upstream-sync.md)); the touch bring-up workaround for #4 went with it.
+
 Upstream-facing work: report navigation gaps that also affect CrossPoint (screens that can be left only by
 gesture).
 

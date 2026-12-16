@@ -8,8 +8,8 @@ class HalGPIO;
 // - both side keys held: pressed once they have been down TWO_BUTTON_HOLD_MS (650 ms), with the held time counted
 //   from when both went down, so it reads >= 650 ms from the first frame;
 // - the PMIC power button: a one-tick pulse, pressed for one frame with a held time of about 0 ms.
-// So a BTN_POWER held for 650 ms or more, with both keys down, is the chord. Both keys are checked as well because the
-// SDK also backdates a PMIC click to the key press when one key is already held.
+// So a BTN_POWER held for 650 ms or more, with both keys down, is the chord. Both keys are checked as well, so a PMIC
+// click while one key is held never counts as the chord.
 //
 // Fingers rarely leave both keys in the same frame. When one key lifts first, the SDK starts a new gesture for the
 // other key and reports Up or Down when it lifts, or Back or Confirm if it stays down 650 ms. So the chord keeps the

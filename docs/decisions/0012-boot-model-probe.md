@@ -91,6 +91,12 @@ SX1262 status. Facts found while planning and building 0.1.0:
 - A community tester with a Lite must confirm the Lite path before `0.1.0` stable (ADR 0003). (Replaced by
   [0013](0013-lite-untested-at-0-1-0.md): `0.1.0` is released with the Lite marked untested.)
 
+## Addendum 2026-12-16
+
+`mono::beginInput()` and `src/mono/InputBringUp.cpp` were removed at the CrossPoint 2.1.0 sync: `gpio.begin()` runs the
+SDK's expander wait and touch bring-up (`1e1cec2`), and `mono::probeAtBoot()` still comes after it
+([ADR 0015](0015-sdk-pin-ahead-of-a-release.md), addendum 2026-12-16).
+
 ## Sources
 
 - Schematics V0.6.2 (2026-05-22): `PaperMono_SCH_V0.6.2_20260522.pdf`, `PaperMono-Lite_PRJ_V0.6.2_20260522.pdf`,
