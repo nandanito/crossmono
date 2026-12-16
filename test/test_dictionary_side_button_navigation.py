@@ -48,6 +48,7 @@ harness = r"""
 #include <cstdint>
 #include <initializer_list>
 #include "MappedInputManager.h"
+namespace mono { struct NoChord { bool isActive() const { return false; } }; inline NoChord homeChord() { return {}; } }  // CrossMono: mapButton() checks the Home chord
 #include "util/ButtonNavigator.h"
 
 class GfxRenderer {
