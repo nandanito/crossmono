@@ -40,6 +40,7 @@ record that supersedes it.
 | 0013 | 0.1.0 ships with the Lite marked untested (no device; on backorder); reports welcome after the release; replaces the Lite-tester gate in 0003 and 0012; no 0.1.0 announcement, the tester request moves to 0.2.0 |
 | 0014 | 0.2.0 = Home from the keys (#5), LED and sound cues, `crossmono.local` (#16); SDK's `LedManager`/`Buzzer`, policy in `src/mono/`, no `lib/mono-*` drivers; badge → 0.3.0; rotation and RTC timer wake out |
 | 0015 | SDK pin = the base's, unless a release needs a fix it lacks: then the commit CrossPoint `develop` pins, recorded; 0.2.0 pins `6a208c0` (GitHub download headers); back on CrossPoint's pin since the 2.1.0 sync |
+| 0016 | Patch release = everything between two milestones (fixes, a CrossPoint sync, small items); 0.2.2 = 2.1.0 base + candidate channel: setting Release Candidates, `crossmono.github.io/ota/candidate.json` written by the site run; `dev` < `rc.N` < final; amends 0004 and 0009 |
 
 Plans: [docs/roadmap.md](docs/roadmap.md) (the root `ROADMAP.md` is CrossPoint's). Versions:
 [VERSIONING.md](VERSIONING.md). Releases: [RELEASING.md](RELEASING.md). Upstream merges:

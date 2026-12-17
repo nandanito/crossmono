@@ -30,8 +30,15 @@ Nothing here is done without Nandan's go-ahead: tagging, publishing and announci
    never `--tags`, which would push the `upstream/*` tags).
 2. The release workflow builds and checks the assets, and creates the GitHub release with them and the
    **pre-release** flag.
-3. Ask testers to install it by hand (web flasher or esptool). OTA does not offer pre-releases.
-4. Fixes go to `main` through PRs; the next candidate is `-rc.2`.
+3. Install it by hand with esptool, from the full image of the GitHub release, and run three parts of the
+   [checklist](docs/hardware-test-checklist.md) on it: Install, boot, and Check for Updates. A candidate that does
+   not boot leaves a tester with a USB install as the only way out, so this comes before anybody is offered it.
+4. Only then run the site workflow ([4. Flasher site](#4-flasher-site); ask first). It puts the candidate on the
+   install page as the test build. From 0.2.2 on it also puts it on the candidate channel: devices with Release
+   Candidates on are offered it over Wi-Fi
+   ([ADR 0016](docs/decisions/0016-patch-releases-and-candidate-channel.md)).
+5. Ask testers to install it from the page or through the channel.
+6. Fixes go to `main` through PRs; the next candidate is `-rc.2`, with the same steps.
 
 ### Testing OTA with a candidate
 
@@ -60,6 +67,8 @@ OTA reads `releases/latest`, which never returns a pre-release. To install a can
 2. The release workflow publishes a normal release, marked as latest. Devices on `0.2.0-rc.N` and older versions
    are offered it through OTA, except 0.1.0 and 0.2.0-rc.1: they cannot update over Wi-Fi and need a USB install
    ([ADR 0015](docs/decisions/0015-sdk-pin-ahead-of-a-release.md)).
+3. Run the site workflow ([4. Flasher site](#4-flasher-site); ask first). It also moves the candidate channel to the
+   final release; until then, devices with Release Candidates on are not offered it.
 
 ## The release workflow
 
@@ -159,6 +168,9 @@ Details: ADR 0009's 2026-11-05 addendum, and `firmware/README.md` in the site re
 - Close the milestone; open the next one from [docs/roadmap.md](docs/roadmap.md).
 
 ## Hotfix
+
+For a fix that cannot wait for what is already on `main`. Any other patch release is tagged on `main`, with the steps
+above ([VERSIONING.md](VERSIONING.md#scheme)).
 
 1. Branch `hotfix/<version>` from the release tag, fix, PR into `main` first if `main` has the same bug.
 2. Release the patch version (`0.2.1`) from the hotfix branch with the same pre-flight (checklist items that the

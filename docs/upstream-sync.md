@@ -27,12 +27,19 @@ Push our own tags one by one (`git push origin 0.1.0`), never with `--tags`.
 
 Open after the 2.1.0 sync:
 
-- Release licence asset. CrossPoint's `scripts/build_release_license.py` (crosspoint-reader#4064) arrived with 2.1.0
-  and is not used yet; `scripts/mono/release_license.py` still writes `crossmono-<version>-LICENSE.txt`. To switch, in
-  its own PR:
-  - In `release.yml`, run CrossPoint's script with `--output "$RUNNER_TEMP/LICENSE.txt"` (our asset name stays),
-    check that its library list has AnimatedGIF and every library in `.pio/libdeps/papermono-gh_release`, and keep a
-    check in `package_release.py` that fits its output. Then delete our script and `test/mono/test_release_license.py`.
+- Release licence asset: **the switch to CrossPoint's script is deferred** (2026-12-17). CrossPoint's
+  `scripts/build_release_license.py` (crosspoint-reader#4064) arrived with 2.1.0 and is not used;
+  `scripts/mono/release_license.py` still writes `crossmono-<version>-LICENSE.txt`. Take the switch up when CrossPoint's
+  script meets both conditions:
+  1. it lists every library in our `.pio/libdeps/papermono-gh_release` (at 2.1.0 AnimatedGIF is missing);
+  2. it stops on a downloaded library that it does not list (at 2.1.0 it only reads the ones in its own list).
+
+  Ours does both, and it also stops when a platform package is not the version we checked. That stop is work at a sync,
+  on purpose: it makes us look at what changed in the image. Switching now would mean their script, our notices appended
+  to it and a new check, which is more parts than today and checks less. When both conditions are met, in its own PR:
+  - In `release.yml`, run CrossPoint's script with `--output "$RUNNER_TEMP/LICENSE.txt"` (our asset name stays), and
+    keep a check in `package_release.py` that fits its output. Then delete our script and
+    `test/mono/test_release_license.py`.
   - CrossPoint's script collects `LICENSE`, `licenses/`, the downloaded libraries, the platform package versions and
     some source comments. It does not include `THIRD-PARTY-NOTICES` (where section 4 quotes TinyUSB's holders, TLSF,
     fast_float and two wpa_supplicant holders), nor our `PACKAGE_TEXTS` (cJSON, Cadence) and ESP-IDF header
@@ -132,7 +139,7 @@ seam.
 | `scripts/git_branch.py` | `'papermono'` left out of the development-environment list, with a comment (`82-86` at the 2.1.0 sync): `scripts/mono/version_flags.py` sets `CROSSPOINT_VERSION` for the PaperMono environments ([VERSIONING.md](../VERSIONING.md)), and both middlewares on one file break the build. CrossPoint added the PaperMono in crosspoint-reader#4508; if it adds boards to the list, keep ours out | edited |
 | `test/CMakeLists.txt` | One line after `include(GoogleTest)` (`39`), `add_subdirectory(mono)`, adds our host tests in `test/mono/` | edited |
 | `.github/workflows/pr-firmware-links.yml` | Follows the `CI` workflow; links only the PaperMono development build, with an esptool command instead of CrossPoint's flasher | edited |
-| `.github/workflows/release.yml` | Rewritten ([ADR 0009](decisions/0009-install.md), [RELEASING.md](../RELEASING.md#the-release-workflow)): runs on a pushed `N.N.N` or `N.N.N-rc.N` tag, or by hand with `tag` and `dry_run`; builds `papermono-gh_release` or `papermono-gh_release_rc`, packages and checks the assets with `scripts/mono/package_release.py`, takes the notes from `CHANGELOG.md` and creates the GitHub release. After the build, `scripts/mono/release_license.py` writes the licence asset `crossmono-<version>-LICENSE.txt`, which `package_release.py` checks and lists in `SHA256SUMS` ([ADR 0009](decisions/0009-install.md), addendum 2026-11-06). Upstream's attached assets to a release published by hand, for eight boards, and passes an LCP release key secret that we do not have. Since 2.1.0, upstream's also attaches a `LICENSE` asset from `scripts/build_release_license.py`; it is to replace ours in its own PR ("Open after the 2.1.0 sync" above) | edited |
+| `.github/workflows/release.yml` | Rewritten ([ADR 0009](decisions/0009-install.md), [RELEASING.md](../RELEASING.md#the-release-workflow)): runs on a pushed `N.N.N` or `N.N.N-rc.N` tag, or by hand with `tag` and `dry_run`; builds `papermono-gh_release` or `papermono-gh_release_rc`, packages and checks the assets with `scripts/mono/package_release.py`, takes the notes from `CHANGELOG.md` and creates the GitHub release. After the build, `scripts/mono/release_license.py` writes the licence asset `crossmono-<version>-LICENSE.txt`, which `package_release.py` checks and lists in `SHA256SUMS` ([ADR 0009](decisions/0009-install.md), addendum 2026-11-06). Upstream's attached assets to a release published by hand, for eight boards, and passes an LCP release key secret that we do not have. Since 2.1.0, upstream's also attaches a `LICENSE` asset from `scripts/build_release_license.py`; we keep our own for now ("Open after the 2.1.0 sync" above) | edited |
 | `README.md` | A four-line note at the top (`1-4`) says the repository is CrossMono and points at `.github/README.md`, our README, which GitHub shows first. The rest stays CrossPoint's, so its changes merge cleanly ([ADR 0011](decisions/0011-community-launch.md), addendum 2026-11-05) | edited |
 | `LICENSE` | Our copyright line below upstream's (`4`); upstream's text unchanged, including its paragraph on the GPLv3 image (crosspoint-reader#4064, merged at the 2.1.0 sync) | edited |
 | `.github/ISSUE_TEMPLATE/*`, `.github/PULL_REQUEST_TEMPLATE.md` | Rewritten as CrossMono templates: our links, our labels (`bug`, `enhancement`), the model instead of CrossPoint's device list. At a sync keep ours and read upstream's diff for anything worth copying | edited |
