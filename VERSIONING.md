@@ -61,9 +61,9 @@ The updater reads one release, the newest of its channel, and compares that rele
 
 ### Channels
 
-The channel and the version order below are decided for 0.2.2
-([ADR 0016](docs/decisions/0016-patch-releases-and-candidate-channel.md)). What 0.2.1 and older do is
-[at the end](#021-and-older).
+**Planned for 0.2.2, not in the firmware yet:** the channel and the version order below
+([ADR 0016](docs/decisions/0016-patch-releases-and-candidate-channel.md)). Until they are built, every version works as
+described under [0.2.1 and older](#021-and-older).
 
 | Release Candidates (Settings → System) | The updater reads | It names |
 |---|---|---|
