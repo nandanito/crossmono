@@ -53,7 +53,7 @@ harness = r"""
 #include <cassert>
 #include "MappedInputManager.h"
 #include "mono/KeyChord.h"
-void mono::updateHomeChord(const HalGPIO&) {}  // CrossMono: the two-key Home chord is not exercised here
+void mono::updateHomeChord(const HalGPIO&, bool) {}  // CrossMono: the two-key Home chord is not exercised here
 class GfxRenderer {};
 namespace BoardConfig {
   enum class InputStyle { DigitalButtons, DigitalConfirmPowerHold };

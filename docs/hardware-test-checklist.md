@@ -58,6 +58,9 @@ Every screen must be possible to leave.
       Refresh Screen it refreshes. A click during an upload from the browser sleeps the device at once, and after
       wake the unfinished file is not on the card. Holding both side keys and Back still leave the screen
       (GitHub #25).
+- [ ] Start a font upload from the web page's Fonts tab (it goes over plain HTTP; a file of some MB), and hold both
+      side keys while it runs: the device goes Home, and the unfinished font is not in the list. The same with
+      `curl -F "file=@book.epub" "http://crossmono.local/upload?path=/"`.
 - [ ] Wake from sleep returns to the same book and page.
 - [ ] Touch works after every wake: five times, click the power button to sleep, wait about 15 s, click to wake,
       tap. Home must not show the four key hints at the bottom, which appear when the firmware found no touch

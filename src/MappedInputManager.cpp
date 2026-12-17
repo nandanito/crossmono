@@ -18,7 +18,7 @@ namespace fui = freeink::ui;
 void MappedInputManager::update(const bool deferHomeButtonAction) const {
   remoteInput.reset();
   gpio.update();
-  mono::updateHomeChord(gpio);  // CrossMono: both side keys held is Home (mono/KeyChord.h)
+  mono::updateHomeChord(gpio, deferHomeButtonAction);  // CrossMono: both side keys held is Home (mono/KeyChord.h)
   const bool powerHeld = gpio.isPressed(HalGPIO::BTN_POWER);
   const bool powerReleased = gpio.wasReleased(HalGPIO::BTN_POWER);
   const bool sharedConfirmRelease =
