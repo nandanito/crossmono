@@ -1,6 +1,7 @@
 # 0004. Versioning
 
-- Status: Accepted
+- Status: Accepted; the release-candidate channel, the order of candidates and what a development build is offered are
+  now in [0016](0016-patch-releases-and-candidate-channel.md), which also widens what a patch release carries
 - Date: 2026-10-28
 
 ## Context

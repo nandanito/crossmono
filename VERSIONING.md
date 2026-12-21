@@ -1,14 +1,16 @@
 # Versioning
 
 How CrossMono numbers its releases, and how the firmware's update check uses those numbers. The decision behind
-this is [ADR 0004](docs/decisions/0004-versioning.md).
+this is [ADR 0004](docs/decisions/0004-versioning.md), amended by
+[ADR 0016](docs/decisions/0016-patch-releases-and-candidate-channel.md).
 
 Status: decided and built into the PaperMono environments (`scripts/mono/version_flags.py`).
 
 ## Scheme
 
 - [SemVer](https://semver.org) `MAJOR.MINOR.PATCH`, starting at `0.1.0`.
-- Before 1.0, a minor release (`0.2.0`) is a roadmap milestone and a patch release (`0.2.1`) is fixes only.
+- Before 1.0, a minor release (`0.3.0`) is a roadmap milestone. A patch release (`0.2.2`) is everything between two
+  milestones: fixes, a CrossPoint sync, and small items that should not wait. Its CHANGELOG section says which.
 - Release candidates: `0.2.0-rc.1`, `0.2.0-rc.2`, …
 
 ## Tags
@@ -54,32 +56,67 @@ About shows all three on PaperMono builds: "Firmware" (the CrossMono version), "
 
 ## How the updater decides
 
-The updater fetches `releases/latest` of our repository (`CROSSMONO_OTA_RELEASE_URL` in `src/mono/OtaRelease.h`),
-which never returns a pre-release. While no final release exists GitHub answers 404, and the device shows "No
-update available". Otherwise it compares the tag with `CROSSPOINT_VERSION` (`src/network/OtaUpdater.cpp:102-143`):
+The updater reads one release, the newest of its channel, and compares that release's tag with `CROSSPOINT_VERSION`
+(`src/network/OtaUpdater.cpp:102-143`). It offers the release only when it is newer.
 
-1. Equal strings: no update.
-2. Otherwise compare major, then minor, then patch; a higher number wins.
-3. If all three are equal and the current version contains `-rc`, the release counts as newer.
+### Channels
 
-| Device runs | Latest release | Offered? |
+**Planned for 0.2.2, not in the firmware yet:** the channel and the version order below
+([ADR 0016](docs/decisions/0016-patch-releases-and-candidate-channel.md)). Until they are built, every version works as
+described under [0.2.1 and older](#021-and-older).
+
+| Release Candidates (Settings → System) | The updater reads | It names |
 |---|---|---|
-| `0.1.0-rc.1` | `0.1.0` | yes (rule 3) |
-| `0.1.0` | `0.1.1` | yes |
-| `0.1.0` | `0.1.0` | no |
-| `0.1.0-dev+3f2a1c9` | `0.1.0` | no (dev builds only get higher versions) |
-| `0.1.0-dev+3f2a1c9` | `0.1.1` | yes |
-| any | `0.2.0-rc.1` | never: pre-releases are not "latest" |
-| `0.2.0` | `0.1.5` | no: older |
+| Off (default) | `releases/latest` of our repository on GitHub | the latest final release, never a candidate |
+| On | `https://crossmono.github.io/ota/candidate.json` | the candidate while one is out, otherwise the latest final release |
+
+- When the address answers 404 (no final release yet, or the file is missing), the device shows "No update
+  available".
+- A candidate is in the file only after the site run, which comes after it was installed by hand and passed its first
+  checks ([RELEASING.md](RELEASING.md#2-release-candidate)).
+- **Leaving the channel:** turn the setting off. The device keeps the candidate it runs and is offered the next final
+  release that is newer, normally the final of the same number. An older version is never offered over Wi-Fi.
+- **Going back to an older version:** a USB install, which erases the Bluetooth pairings and the keys of protected
+  books. Settings → System → SD Card Firmware Update also takes an older `crossmono-<version>-papermono.bin`: it checks
+  the image, not the version (`src/network/FirmwareFlasher.cpp:115`). We have not tested that path for going back.
+
+### Version order
+
+Major, then minor, then patch; a higher number wins. For the same three numbers:
+
+`X.Y.Z-dev+<sha>` < `X.Y.Z-rc.N` < `X.Y.Z`, with candidates ordered by `N` as a number.
+
+| Device runs | Release | Offered? |
+|---|---|---|
+| `0.2.1` | `0.2.2` | yes |
+| `0.2.2` | `0.2.2` | no: the same |
+| `0.2.2` | `0.2.1` | no: older |
+| `0.2.2` | `0.3.0-rc.1` | yes |
+| `0.3.0-rc.1` | `0.3.0-rc.2` | yes |
+| `0.3.0-rc.2` | `0.3.0-rc.1` | no: older |
+| `0.3.0-rc.9` | `0.3.0-rc.10` | yes: by number, not as text |
+| `0.3.0-rc.2` | `0.3.0` | yes: the final is newer than its candidates |
+| `0.3.0` | `0.3.0-rc.2` | no: older |
+| `0.3.0-rc.1` | `0.2.2` | no: older |
+| `0.3.0-dev+3f2a1c9` | `0.3.0-rc.1`, `0.3.0` | yes: a development build comes before its release |
+| `0.3.0-dev+3f2a1c9` | `0.2.2` | no: older |
+| any | a tag that is not `X.Y.Z` or `X.Y.Z-rc.N` | never |
+
+The candidate rows need the channel: with the setting off, the updater never sees a candidate.
 
 Rules that follow from this:
 
-- Never put `-rc` in a development version string.
-- Release candidates are installed by hand until the opt-in "release candidate" channel exists (planned for 0.3.0,
-  [docs/roadmap.md](docs/roadmap.md)). To test the OTA path with a candidate, see
-  [RELEASING.md](RELEASING.md#testing-ota-with-a-candidate).
+- Two development builds of the same version have no order between them. They are never released, so the updater does
+  not meet that case.
+- To test the OTA path with a candidate, see [RELEASING.md](RELEASING.md#testing-ota-with-a-candidate).
 - A fix for an older line (for example `0.1.5` after `0.2.0`) must be published with "Set as latest release"
   turned off, or every device on `0.2.x` is told to look at an older release.
+
+### 0.2.1 and older
+
+They have no channel and read `releases/latest` only. They compare the three numbers, and when those are equal they
+take the release as newer if the running version contains `-rc`. So `0.2.1-rc.1` is offered `0.2.1`, and a
+development build is not offered the release with its own number.
 
 ## Asset names and the board tag
 

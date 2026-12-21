@@ -1,6 +1,6 @@
 # 0009. Install and update
 
-- Status: Accepted
+- Status: Accepted; the opt-in candidate channel is added by [0016](0016-patch-releases-and-candidate-channel.md)
 - Date: 2026-10-28
 
 ## Context
