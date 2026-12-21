@@ -125,9 +125,13 @@ class Tags(unittest.TestCase):
     def test_final_and_candidate(self):
         self.assertEqual(package_release.build_for_tag("0.1.0", "0.1.0"), ("papermono-gh_release", None))
         self.assertEqual(package_release.build_for_tag("0.1.0-rc.12", "0.1.0"), ("papermono-gh_release_rc", "12"))
+        self.assertEqual(
+            package_release.build_for_tag("0.1.0-rc.999999999", "0.1.0"), ("papermono-gh_release_rc", "999999999")
+        )
 
     def test_refused(self):
-        for tag in ("v0.1.0", "0.1", "0.1.0rc", "0.1.0-rc.0", "0.1.0-rc.01", "0.1.0-beta.1", "0.1.0-rc.1+x", " 0.1.0"):
+        for tag in ("v0.1.0", "0.1", "0.1.0rc", "0.1.0-rc.0", "0.1.0-rc.01", "0.1.0-beta.1", "0.1.0-rc.1+x", " 0.1.0",
+                    "0.1.0-rc.1000000000", "1234567890.1.0"):
             with self.subTest(tag=tag), self.assertRaisesRegex(package_release.PackageError, "is not N.N.N"):
                 package_release.build_for_tag(tag, "0.1.0")
 

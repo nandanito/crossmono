@@ -15,8 +15,9 @@ Status: decided and built into the PaperMono environments (`scripts/mono/version
 
 ## Tags
 
-- Tags have **no `v` prefix**: `0.1.0`, `0.1.0-rc.1`. The updater reads only `X.Y.Z` and `X.Y.Z-rc.N`
-  (`mono::isNewerVersion` in `src/mono/OtaRelease.h`) and never offers a tag with a leading `v`.
+- Tags have **no `v` prefix**: `0.1.0`, `0.1.0-rc.1`. The updater reads only `X.Y.Z` and `X.Y.Z-rc.N`, with up to
+  nine digits per number (`mono::isNewerVersion` in `src/mono/OtaRelease.h`), and never offers another tag.
+  `scripts/mono/package_release.py` refuses to package one.
 - A release candidate is published on GitHub with the **pre-release** flag; a final release without it.
 - Upstream tags are fetched as `upstream/<tag>` and never pushed ([docs/upstream-sync.md](docs/upstream-sync.md)).
 
