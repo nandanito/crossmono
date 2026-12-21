@@ -59,6 +59,10 @@ Checks for every sync:
   `firmware.map` is checked again: update `PACKAGES`, `PACKAGE_TEXTS` and `THIRD-PARTY-NOTICES` section 4.
 - CrossPoint's `scripts/patch_arduino_dns.py` (crosspoint-reader#4562) patches Arduino 3.3.11's `hostByName()` and
   stops the build on another framework version; our environments inherit it through `${base.extra_scripts}`.
+- Compare the action versions in our rewritten workflows (`ci.yml`, `release.yml`, `pr-firmware-links.yml`) with
+  each action's latest major, and read the release notes before raising one. `astral-sh/setup-uv` publishes no
+  major tags since v8, so ours names an exact release (`@v10.4.2`). There is no Dependabot: it would also open PRs
+  against CrossPoint's workflow files, which follow upstream at a sync.
 
 ## Procedure
 
