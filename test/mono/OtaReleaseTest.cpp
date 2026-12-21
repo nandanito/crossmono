@@ -105,3 +105,139 @@ TEST(OtaRelease, EmptyNameMatchesNoAsset) {
   EXPECT_TRUE(parser.foundTag());
   EXPECT_FALSE(parser.foundFirmware());
 }
+
+TEST(OtaRelease, CandidateUrlIsTheSiteChannelFile) {
+  EXPECT_STREQ(CROSSMONO_OTA_CANDIDATE_URL, "https://crossmono.github.io/ota/candidate.json");
+  EXPECT_STREQ(mono::channelUrl(false), CROSSMONO_OTA_RELEASE_URL);
+  EXPECT_STREQ(mono::channelUrl(true), CROSSMONO_OTA_CANDIDATE_URL);
+}
+
+// The channel file as the site's publish run writes it (crossmono.github.io scripts/publish-firmware.sh).
+TEST(OtaRelease, ParserReadsTheChannelFile) {
+  ReleaseJsonParser parser;
+  char name[ASSET_NAME_SIZE];
+  ASSERT_TRUE(mono::formatAssetName(name, sizeof(name), "0.3.0-rc.1", SUFFIX));
+  parser.setFirmwareAssetName(name);
+  const std::string json = R"({
+  "tag_name": "0.3.0-rc.1",
+  "assets": [
+    {
+      "name": "crossmono-0.3.0-rc.1-papermono.bin",
+      "browser_download_url": "https://github.com/nandanito/crossmono/releases/download/0.3.0-rc.1/crossmono-0.3.0-rc.1-papermono.bin",
+      "size": 5360960
+    }
+  ]
+}
+)";
+  parser.feed(json.data(), json.size());
+
+  ASSERT_TRUE(parser.foundTag());
+  EXPECT_STREQ(parser.getTagName(), "0.3.0-rc.1");
+  ASSERT_TRUE(parser.foundFirmware());
+  EXPECT_EQ(parser.getFirmwareSize(), 5360960u);
+  EXPECT_STREQ(
+      parser.getFirmwareUrl(),
+      "https://github.com/nandanito/crossmono/releases/download/0.3.0-rc.1/crossmono-0.3.0-rc.1-papermono.bin");
+}
+
+namespace {
+
+struct Offer {
+  const char* current;
+  const char* release;
+  bool offered;
+};
+
+}  // namespace
+
+// The table in VERSIONING.md, "Version order", row by row.
+TEST(MonoOtaVersion, VersioningTable) {
+  const Offer rows[] = {
+      {"0.2.1", "0.2.2", true},
+      {"0.2.2", "0.2.2", false},
+      {"0.2.2", "0.2.1", false},
+      {"0.2.2", "0.3.0-rc.1", true},
+      {"0.3.0-rc.1", "0.3.0-rc.2", true},
+      {"0.3.0-rc.2", "0.3.0-rc.1", false},
+      {"0.3.0-rc.9", "0.3.0-rc.10", true},
+      {"0.3.0-rc.2", "0.3.0", true},
+      {"0.3.0", "0.3.0-rc.2", false},
+      {"0.3.0-rc.1", "0.2.2", false},
+      {"0.3.0-dev+3f2a1c9", "0.3.0-rc.1", true},
+      {"0.3.0-dev+3f2a1c9", "0.3.0", true},
+      {"0.3.0-dev+3f2a1c9", "0.2.2", false},
+  };
+  for (const auto& row : rows) {
+    EXPECT_EQ(mono::isNewerVersion(row.release, row.current), row.offered) << row.current << " -> " << row.release;
+  }
+}
+
+TEST(MonoOtaVersion, NumbersCompareAsNumbers) {
+  EXPECT_TRUE(mono::isNewerVersion("0.10.0", "0.9.0"));
+  EXPECT_FALSE(mono::isNewerVersion("0.9.0", "0.10.0"));
+  EXPECT_TRUE(mono::isNewerVersion("1.0.0", "0.99.99"));
+  EXPECT_TRUE(mono::isNewerVersion("0.2.10", "0.2.9"));
+  EXPECT_TRUE(mono::isNewerVersion("0.3.0-rc.1", "0.2.9"));
+  EXPECT_FALSE(mono::isNewerVersion("0.2.9", "0.3.0-rc.1"));
+  EXPECT_TRUE(mono::isNewerVersion("0.3.0-rc.100", "0.3.0-rc.99"));
+}
+
+TEST(MonoOtaVersion, CandidatesBeforeTheirRelease) {
+  EXPECT_TRUE(mono::isNewerVersion("0.2.2", "0.2.2-rc.1"));
+  EXPECT_FALSE(mono::isNewerVersion("0.2.2-rc.1", "0.2.2"));
+  EXPECT_FALSE(mono::isNewerVersion("0.2.2-rc.1", "0.2.2-rc.1"));
+}
+
+// Development builds: before their own candidates and release; two of the same version have no order.
+TEST(MonoOtaVersion, DevelopmentBuilds) {
+  EXPECT_TRUE(mono::isNewerVersion("0.2.2-rc.1", "0.2.2-dev+9559dff"));
+  EXPECT_TRUE(mono::isNewerVersion("0.2.3", "0.2.2-dev+unknown"));
+  EXPECT_FALSE(mono::isNewerVersion("0.2.1", "0.2.2-dev+9559dff"));
+  EXPECT_FALSE(mono::isNewerVersion("0.2.2-dev+aaaaaaa", "0.2.2-dev+bbbbbbb")) << "a tag is never a development build";
+  EXPECT_FALSE(mono::isNewerVersion("0.2.2-dev+9559dff", "0.2.1"));
+}
+
+// A tag the updater cannot read is never offered; neither is anything to a running version it cannot read.
+TEST(MonoOtaVersion, UnreadableVersionsAreNeverNewer) {
+  const char* tags[] = {
+      "",
+      "v0.3.0",
+      "0.3",
+      "0.3.0.1",
+      "0.3.0-",
+      "0.3.0-rc",
+      "0.3.0-rc.",
+      "0.3.0-rc.0",
+      "0.3.0-rc.01",
+      "0.3.0-rc.1a",
+      "0.3.0-RC.1",
+      "0.3.0-beta.1",
+      "0.3.0rc",
+      "0.3.0+build",
+      " 0.3.0",
+      "0.3.0 ",
+      "+1.0.0",
+      "-1.0.0",
+      "1..0",
+      "1.0.0-rc.-1",
+      "1234567890.0.0",
+      "0.3.0-rc.1234567890",
+      "0.3.0-dev+abc",
+      "0.3.0-rc.1+x",
+  };
+  for (const char* tag : tags) {
+    EXPECT_FALSE(mono::isNewerVersion(tag, "0.2.2")) << "tag \"" << tag << "\"";
+  }
+  EXPECT_FALSE(mono::isNewerVersion(nullptr, "0.2.2"));
+
+  const char* running[] = {"", "v0.2.2", "0.2", "0.2.2-dev", "0.2.2-dev+", "0.2.2-dev+abc-1", "0.2.2-rc.0", "x"};
+  for (const char* current : running) {
+    EXPECT_FALSE(mono::isNewerVersion("9.9.9", current)) << "running \"" << current << "\"";
+  }
+  EXPECT_FALSE(mono::isNewerVersion("9.9.9", nullptr));
+}
+
+TEST(MonoOtaVersion, NineDigitsAreRead) {
+  EXPECT_TRUE(mono::isNewerVersion("999999999.0.0", "999999998.0.0"));
+  EXPECT_TRUE(mono::isNewerVersion("0.3.0-rc.999999999", "0.3.0-rc.999999998"));
+}

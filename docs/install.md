@@ -58,7 +58,7 @@ If CrossMono shows no card, copy your books off it, then reformat it with MBR. F
 If the device is not in the list, check that it is awake, then try another cable or another USB port.
 
 The page also offers a **test build** when a release candidate is out. Test builds are for testers and may have
-bugs. Updates over Wi-Fi do not offer them; install the next one from the page.
+bugs. Updates over Wi-Fi offer them only when Release Candidates is on ([Updates](#updates)).
 
 ## Install with esptool
 
@@ -99,7 +99,16 @@ does not contain the partition table and does not work as a first install.
 ## Updates
 
 After the first install, CrossMono updates itself over Wi-Fi: Settings → System → Check for Updates. Updates erase
-nothing. They offer only final releases, not test builds.
+nothing. They offer only final releases, not test builds, unless you turn on Release Candidates.
+
+**Release Candidates** (Settings → System, from 0.2.2, Off by default) is for people who want to help test. With it
+on, Check for Updates also offers test builds, and the final release when it comes. Know before you turn it on:
+
+- A test build may have bugs. If one does not start, only a USB install (above) repairs the device, and that erases
+  the Bluetooth pairings and the keys of protected books.
+- Turning the setting off does not go back: the device keeps the test build and is offered the next final release.
+- Updates never offer an older version. To go back, install the older version from the
+  [release page](https://github.com/nandanito/crossmono/releases) over USB.
 
 CrossMono 0.1.0 and 0.2.0-rc.1 cannot update over Wi-Fi any more: GitHub changed its download answers in November
 2026, and their updater cannot read them ([ADR 0015](decisions/0015-sdk-pin-ahead-of-a-release.md)). Install the

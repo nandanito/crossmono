@@ -15,8 +15,8 @@ Status: decided and built into the PaperMono environments (`scripts/mono/version
 
 ## Tags
 
-- Tags have **no `v` prefix**: `0.1.0`, `0.1.0-rc.1`. The updater parses versions with `sscanf("%d.%d.%d")`
-  (`src/network/OtaUpdater.cpp:113-114`) and cannot read a leading `v`.
+- Tags have **no `v` prefix**: `0.1.0`, `0.1.0-rc.1`. The updater reads only `X.Y.Z` and `X.Y.Z-rc.N`
+  (`mono::isNewerVersion` in `src/mono/OtaRelease.h`) and never offers a tag with a leading `v`.
 - A release candidate is published on GitHub with the **pre-release** flag; a final release without it.
 - Upstream tags are fetched as `upstream/<tag>` and never pushed ([docs/upstream-sync.md](docs/upstream-sync.md)).
 
@@ -57,13 +57,15 @@ About shows all three on PaperMono builds: "Firmware" (the CrossMono version), "
 ## How the updater decides
 
 The updater reads one release, the newest of its channel, and compares that release's tag with `CROSSPOINT_VERSION`
-(`src/network/OtaUpdater.cpp:102-143`). It offers the release only when it is newer.
+(`OtaUpdater::isUpdateNewer()`, which calls `mono::isNewerVersion` in `src/mono/OtaRelease.h`). It offers the release
+only when it is newer.
 
 ### Channels
 
-**Planned for 0.2.2, not in the firmware yet:** the channel and the version order below
-([ADR 0016](docs/decisions/0016-patch-releases-and-candidate-channel.md)). Until they are built, every version works as
-described under [0.2.1 and older](#021-and-older).
+From 0.2.2 ([ADR 0016](docs/decisions/0016-patch-releases-and-candidate-channel.md)); what 0.2.1 and older do is
+[at the end](#021-and-older). Both addresses are in `src/mono/OtaRelease.h` (`CROSSMONO_OTA_RELEASE_URL`,
+`CROSSMONO_OTA_CANDIDATE_URL`), and a build flag can point a test build at another one
+([RELEASING.md](RELEASING.md#testing-ota-with-a-candidate)).
 
 | Release Candidates (Settings → System) | The updater reads | It names |
 |---|---|---|
@@ -73,7 +75,8 @@ described under [0.2.1 and older](#021-and-older).
 - When the address answers 404 (no final release yet, or the file is missing), the device shows "No update
   available".
 - A candidate is in the file only after the site run, which comes after it was installed by hand and passed its first
-  checks ([RELEASING.md](RELEASING.md#2-release-candidate)).
+  checks ([RELEASING.md](RELEASING.md#2-release-candidate)). GitHub Pages caches the file for up to 10 minutes, so a
+  new or withdrawn candidate reaches devices within that time.
 - **Leaving the channel:** turn the setting off. The device keeps the candidate it runs and is offered the next final
   release that is newer, normally the final of the same number. An older version is never offered over Wi-Fi.
 - **Going back to an older version:** a USB install, which erases the Bluetooth pairings and the keys of protected
@@ -124,7 +127,7 @@ development build is not offered the release with its own number.
   file: `crossmono-<version>-LICENSE.txt`. All assets: [RELEASING.md](RELEASING.md#what-the-workflow-produces).
 - The board tag stays `papermono` (`src/network/FirmwareBoardTag.cpp:19`), embedded as
   `CROSSPOINT-BOARD-V1:papermono;` (line 50). The OTA asset suffix buffer allows board names up to 18 characters
-  (`src/network/OtaUpdater.cpp:45`); `assetName` is 48 bytes (line 50), enough for `crossmono-<tag>-papermono.bin`
+  (`src/network/OtaUpdater.cpp:44`); `assetName` is 48 bytes (line 49), enough for `crossmono-<tag>-papermono.bin`
   with tags up to 23 characters. `mono::formatAssetName` (`src/mono/OtaRelease.h`) refuses a longer name, so the
   device reports no update instead of matching a cut-off name.
 - Because the tag is shared, the board-tag check does not stop a CrossMono app image on a CrossPoint device, or the

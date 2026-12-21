@@ -9,11 +9,20 @@ section: the release page does not resolve links relative to the repository.
 
 ## [Unreleased]
 
+### Added
+
+- Settings → System → Release Candidates (Off by default): Check for Updates also offers test builds, for people who
+  want to help test, and the final release after them. A test build that does not start can only be repaired with a
+  USB install. Updates never offer an older version, so turning the setting off keeps the test build until the next
+  release ([docs/install.md](https://github.com/nandanito/crossmono/blob/main/docs/install.md#updates)).
+
 ### Changed
 
 - CrossMono is now based on CrossPoint 2.1.0 (under Upstream). CrossPoint's own changes are in its release notes.
 - Touch after a wake or restart now relies on the FreeInk SDK's fix; CrossMono's own workaround is removed
   ([#4](https://github.com/nandanito/crossmono/issues/4)).
+- Check for Updates compares versions in full: a release candidate is older than its release, and candidates are
+  ordered by number. A development build is now offered the release with its own number.
 
 ### Fixed
 

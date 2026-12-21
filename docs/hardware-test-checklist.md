@@ -92,6 +92,10 @@ Every screen must be possible to leave.
 - [ ] OTA from the previous release to this one (final releases only; candidates are installed by hand). 0.1.0 and
       0.2.0-rc.1 cannot update over Wi-Fi ([ADR 0015](decisions/0015-sdk-pin-ahead-of-a-release.md)): start from a
       later version.
+- [ ] Release Candidates (Settings → System, from 0.2.2): Off, Check for Updates reads GitHub's latest release; On,
+      it reads `https://crossmono.github.io/ota/candidate.json`. A development build's serial log names the address
+      (`[OTA] Release from ...`). For a final release: with the setting on, a device on its candidate is offered the
+      final release from the channel after the site run ([RELEASING.md](../RELEASING.md#3-final-release)).
 - [ ] After OTA, settings and reading progress are kept.
 
 ## Model-specific
