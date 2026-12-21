@@ -14,9 +14,15 @@ struct Frame {
   unsigned long heldMs;
 };
 
-// Feeds one frame and returns the chord after it.
+// Feeds one main-loop frame and returns the chord after it.
 const mono::KeyChord& step(mono::KeyChord& chord, const Frame frame) {
-  chord.update(frame.powerHeld, frame.keys, frame.heldMs);
+  chord.update(false, frame.powerHeld, frame.keys, frame.heldMs);
+  return chord;
+}
+
+// The same for a blocking loop's update(true).
+const mono::KeyChord& pump(mono::KeyChord& chord, const Frame frame) {
+  chord.update(true, frame.powerHeld, frame.keys, frame.heldMs);
   return chord;
 }
 
@@ -140,6 +146,43 @@ TEST(KeyChord, SecondChordFiresAgain) {
   step(chord, {false, BOTH, 0});
   EXPECT_FALSE(step(chord, {true, BOTH, 300}).wasPressed());
   EXPECT_TRUE(step(chord, {true, BOTH, 660}).wasPressed());
+}
+
+// An HTTP upload updates input twice before it looks for Home (CrossPointWebServerActivity::startWebServer).
+TEST(KeyChord, StaysPressedThroughDeferredUpdates) {
+  mono::KeyChord chord;
+  step(chord, {false, BOTH, 0});
+  EXPECT_FALSE(pump(chord, {false, BOTH, 0}).wasPressed());
+  EXPECT_TRUE(pump(chord, {true, BOTH, 900}).wasPressed());
+  EXPECT_TRUE(pump(chord, {true, BOTH, 906}).wasPressed());
+  EXPECT_TRUE(pump(chord, {true, BOTH, 1400}).wasPressed());
+}
+
+TEST(KeyChord, StartsInTheSecondDeferredUpdate) {
+  mono::KeyChord chord;
+  EXPECT_FALSE(pump(chord, {true, BOTH, 645}).wasPressed());
+  EXPECT_TRUE(pump(chord, {true, BOTH, 651}).wasPressed());
+}
+
+// The screen that blocked has gone Home by then, so the main loop must not see the chord a second time.
+TEST(KeyChord, MainLoopUpdateDropsADeferredPress) {
+  mono::KeyChord chord;
+  pump(chord, {true, BOTH, 900});
+  EXPECT_FALSE(step(chord, {true, BOTH, 950}).wasPressed()) << "keys still held";
+  EXPECT_TRUE(chord.isActive());
+  EXPECT_FALSE(pump(chord, {true, BOTH, 960}).wasPressed()) << "a later transfer, same hold";
+  EXPECT_FALSE(step(chord, {false, NONE, 970}).wasPressed());
+}
+
+// Keys let go inside the blocking loop: the press stays, and the chord ends as usual.
+TEST(KeyChord, DeferredPressOutlivesTheKeys) {
+  mono::KeyChord chord;
+  pump(chord, {true, BOTH, 900});
+  EXPECT_TRUE(pump(chord, {false, NONE, 900}).wasPressed());
+  EXPECT_TRUE(pump(chord, {false, NONE, 900}).wasPressed());
+  EXPECT_TRUE(pump(chord, {false, NONE, 900}).wasPressed());
+  EXPECT_FALSE(chord.isActive());
+  EXPECT_FALSE(step(chord, {false, NONE, 900}).wasPressed());
 }
 
 }  // namespace

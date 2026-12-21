@@ -19,6 +19,9 @@ section: the release page does not resolve links relative to the repository.
 
 - Check for Updates could rarely restart the device with "Required to lock TCPIP core functionality" right after
   Wi-Fi connected. CrossPoint 2.1.0 fixes it in the Arduino framework's name lookup.
+- Holding both side keys now also goes Home, and stops the upload, while a file or font is sent to the device over
+  plain HTTP (a script with `curl`, or a font upload from the web page). Before, the device ignored the keys until the
+  upload had finished.
 
 ### Upstream
 
