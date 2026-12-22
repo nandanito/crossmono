@@ -9,6 +9,23 @@ section: the release page does not resolve links relative to the repository.
 
 ## [Unreleased]
 
+### Upstream
+
+- CrossPoint base: 2.1.0 (`67cd59b8`)
+- FreeInk SDK: `f588436f`, the commit CrossPoint 2.1.0 pins.
+- Changes in CrossPoint 2.1.0: <https://github.com/crosspoint-reader/crosspoint-reader/releases/tag/2.1.0>
+
+## [0.2.2-rc.1] - 2026-12-22
+
+The release candidate for 0.2.2: CrossMono on CrossPoint 2.1.0, with two fixes and a new setting, Release
+Candidates (under Added, Changed and Fixed). Install it by hand from the install page's test build or with esptool.
+Versions before 0.2.2 have no Release Candidates setting, so updates over Wi-Fi do not offer them this candidate. A
+USB install erases the Bluetooth pairings and the keys of protected books; books, settings and Wi-Fi networks on the
+SD card stay.
+
+**Tested on the full PaperMono only.** The PaperMono-Lite has not been tested yet. If you have a Lite, please tell
+us how it went in an issue (<https://github.com/nandanito/crossmono/issues/new/choose>).
+
 ### Added
 
 - Settings → System → Release Candidates (Off by default): Check for Updates also offers test builds, for people who
