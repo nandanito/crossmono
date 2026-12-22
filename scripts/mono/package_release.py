@@ -37,7 +37,8 @@ ROOT = Path(__file__).resolve().parents[2]
 RELEASE_ENV = "papermono-gh_release"
 RC_ENV = "papermono-gh_release_rc"
 BOARD = "papermono"  # src/network/FirmwareBoardTag.cpp
-TAG = re.compile(r"(?P<version>\d+\.\d+\.\d+)(?:-rc\.(?P<rc>[1-9]\d*))?")
+# At most nine digits per number: the firmware reads no more (mono::isNewerVersion, src/mono/OtaRelease.h).
+TAG = re.compile(r"(?P<version>\d{1,9}\.\d{1,9}\.\d{1,9})(?:-rc\.(?P<rc>[1-9]\d{0,8}))?")
 # assetName in OtaUpdater::checkForUpdate() (src/network/OtaUpdater.cpp); a longer name never matches.
 OTA_ASSET_NAME_SIZE = 48
 
@@ -62,7 +63,9 @@ def build_for_tag(tag: str, version: str) -> tuple[str, str | None]:
     """(environment, release-candidate number or None) for a tag."""
     match = TAG.fullmatch(tag)
     if not match:
-        raise PackageError(f"tag {tag!r} is not N.N.N or N.N.N-rc.N (VERSIONING.md: no 'v', rc from 1)")
+        raise PackageError(
+            f"tag {tag!r} is not N.N.N or N.N.N-rc.N (VERSIONING.md: no 'v', rc from 1, up to nine digits each)"
+        )
     if match["version"] != version:
         raise PackageError(f"tag {tag} does not match [crossmono] version = {version} in platformio.ini")
     rc = match["rc"]

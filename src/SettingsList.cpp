@@ -234,6 +234,9 @@ void forEachBaseSetting(SettingVisitor visit, void* context) {
                          {StrId::STR_MODEL_AUTO, StrId::STR_MODEL_PAPERMONO, StrId::STR_MODEL_PAPERMONO_LITE},
                          "modelOverride", StrId::STR_CAT_SYSTEM));
   emit(SettingInfo::Toggle(StrId::STR_LED_CUES, &CrossPointSettings::ledCues, "ledCues", StrId::STR_CAT_SYSTEM));
+  // CrossMono: the candidate channel for Check for Updates (ADR 0016).
+  emit(SettingInfo::Toggle(StrId::STR_RELEASE_CANDIDATES, &CrossPointSettings::releaseCandidates, "releaseCandidates",
+                           StrId::STR_CAT_SYSTEM));
 #endif
 
   // OPDS download options: category-less, so neither the device Settings

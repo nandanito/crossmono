@@ -19,12 +19,11 @@
 #include "FirmwareFlasher.h"
 #include "mono/OtaRelease.h"
 
-namespace {
-constexpr char latestReleaseUrl[] = CROSSMONO_OTA_RELEASE_URL;
-}  // namespace
-
 OtaUpdater::OtaUpdaterError OtaUpdater::checkForUpdate() {
   LOG_DBG("OTA", "Checking for update (current: %s)", CROSSPOINT_VERSION);
+  // CrossMono: the latest release, or the candidate channel with Release Candidates on (ADR 0016).
+  const char* const latestReleaseUrl = mono::otaReleaseUrl();
+  LOG_DBG("OTA", "Release from %s", latestReleaseUrl);
 
   // Stream the ~32KB release JSON straight into the parser as it arrives.
   // Buffering the whole body in a std::string would add a growing allocation
@@ -66,7 +65,7 @@ OtaUpdater::OtaUpdaterError OtaUpdater::checkForUpdate() {
     return true;
   });
   if (!ok) {
-    // GitHub answers 404 when there is no such release, e.g. none published yet (pre-releases are never "latest").
+    // 404: no release yet (pre-releases are never "latest"), or no channel file on the site.
     if (HttpDownloader::lastStatus() == 404) {
       LOG_INF("OTA", "No release at %s", latestReleaseUrl);
       return NO_UPDATE;
@@ -100,46 +99,8 @@ OtaUpdater::OtaUpdaterError OtaUpdater::checkForUpdate() {
 }
 
 bool OtaUpdater::isUpdateNewer() const {
-  if (!updateAvailable || latestVersion.empty() || latestVersion == CROSSPOINT_VERSION) {
-    return false;
-  }
-
-  int currentMajor, currentMinor, currentPatch;
-  int latestMajor, latestMinor, latestPatch;
-
-  const auto currentVersion = CROSSPOINT_VERSION;
-
-  // semantic version check (only match on 3 segments)
-  sscanf(latestVersion.c_str(), "%d.%d.%d", &latestMajor, &latestMinor, &latestPatch);
-  sscanf(currentVersion, "%d.%d.%d", &currentMajor, &currentMinor, &currentPatch);
-
-  /*
-   * Compare major versions.
-   * If they differ, return true if latest major version greater than current major version
-   * otherwise return false.
-   */
-  if (latestMajor != currentMajor) return latestMajor > currentMajor;
-
-  /*
-   * Compare minor versions.
-   * If they differ, return true if latest minor version greater than current minor version
-   * otherwise return false.
-   */
-  if (latestMinor != currentMinor) return latestMinor > currentMinor;
-
-  /*
-   * Check patch versions.
-   */
-  if (latestPatch != currentPatch) return latestPatch > currentPatch;
-
-  // If we reach here, it means all segments are equal.
-  // One final check, if we're on an RC build (contains "-rc"), we should consider the latest version as newer even if
-  // the segments are equal, since RC builds are pre-release versions.
-  if (strstr(currentVersion, "-rc") != nullptr) {
-    return true;
-  }
-
-  return false;
+  // CrossMono: dev < rc.N < release, candidates by number; an unreadable version is never newer (mono/OtaRelease.h).
+  return updateAvailable && mono::isNewerVersion(latestVersion.c_str(), CROSSPOINT_VERSION);
 }
 
 const std::string& OtaUpdater::getLatestVersion() const { return latestVersion; }

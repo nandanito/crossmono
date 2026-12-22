@@ -84,7 +84,10 @@ CrossPoint devices. On CrossMono:
   Off by default. The LED cannot light
   while the device sleeps. The Lite has the same LED and buzzer, but nobody has tested the cues on it yet.
 - **About** also shows the CrossPoint version and the FreeInk SDK commit that this CrossMono is built on.
-- **Updates** come from CrossMono's releases, not CrossPoint's.
+- **Updates** come from CrossMono's releases, not CrossPoint's. Settings → System → **Release Candidates** (Off by
+  default) also offers test builds over Wi-Fi, for people who want to help test. A test build may have bugs; one that
+  does not start can only be repaired with a USB install. Turning the setting off keeps the test build until the next
+  release.
 - **Network names.** The web interface answers at `http://crossmono.local/`, the hotspot is `CrossMono-Reader`,
   and routers list the device as `CrossMono-Reader-` and its Wi-Fi address. CrossPoint's guide and docs
   say `crosspoint.local` and `CrossPoint-Reader`.

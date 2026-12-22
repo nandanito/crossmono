@@ -441,6 +441,8 @@ class CrossPointSettings : public PersistableStore<CrossPointSettings> {
   // CrossMono: LED cues on (1) or off (0), and the sound level, mono::SOUND_* in src/mono/CuePolicy.h (ADR 0014).
   uint8_t ledCues = 1;
   uint8_t sound = 0;
+  // CrossMono: 1 = updates over Wi-Fi also offer release candidates (ADR 0016, src/mono/OtaRelease.h).
+  uint8_t releaseCandidates = 0;
   // Language setting (Language enum index, default 0 = EN)
   uint8_t language = 0;
   // Keyboard layouts the user can reach, using keyboard_layouts::ALL table bits.
