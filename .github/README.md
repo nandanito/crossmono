@@ -4,7 +4,7 @@ Reading-first, open-source firmware for the M5Stack **PaperMono** and **PaperMon
 built on [CrossPoint Reader](https://github.com/crosspoint-reader/crosspoint-reader) and the
 [FreeInk SDK](https://github.com/Free-Ink/freeink-sdk).
 
-> **Status: pre-1.0.** CrossMono is new. Version 0.2.1 is CrossPoint Reader 2.0.0 for the PaperMono, with
+> **Status: pre-1.0.** CrossMono is new. Version 0.2.2 is CrossPoint Reader 2.1.0 for the PaperMono, with
 > CrossMono's name, updates and install, Home from the keys, and LED and sound cues. Expect rough edges, and please
 > [report them](#help-and-feedback).
 

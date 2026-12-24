@@ -2,8 +2,9 @@
 
 Status: the release workflow is in place ([below](#the-release-workflow)), and the install page is live at
 https://crossmono.github.io ([4. Flasher site](#4-flasher-site)). The first release, `0.1.0`, was published on
-2026-11-07. The latest is `0.2.1`, a fix release published on 2026-12-14 (after `0.2.1-rc.1`); the install page
-offers it, and devices on `0.2.0`, `0.2.0-rc.2` or `0.2.1-rc.1` are offered it over Wi-Fi. Devices on `0.1.0` or
+2026-11-07. The latest is `0.2.2`, published on 2026-12-24 (after `0.2.2-rc.1`): the CrossPoint 2.1.0 base and the
+candidate channel ([ADR 0016](docs/decisions/0016-patch-releases-and-candidate-channel.md)). The install page offers
+it, and devices on `0.2.0`, `0.2.1` or a candidate since `0.2.0-rc.2` are offered it over Wi-Fi. Devices on `0.1.0` or
 `0.2.0-rc.1` need a USB install ([ADR 0015](docs/decisions/0015-sdk-pin-ahead-of-a-release.md)). Version rules are in
 [VERSIONING.md](VERSIONING.md).
 
