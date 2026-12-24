@@ -29,7 +29,7 @@ void MappedInputManager::update(const bool deferHomeButtonAction) const {
                           (powerHeld || powerReleased) ? gpio.getPowerButtonHeldTime() : 0,
                           SETTINGS.getPowerButtonDuration());
   // CrossMono: keeps a short power release that update(true) sees for the main loop (mono/PowerRelease.h).
-  mono::powerRelease().update(deferHomeButtonAction,
+  mono::powerRelease().update(deferHomeButtonAction, powerHeld,
                               mapButton(Button::Power, &HalGPIO::wasReleased) && powerButtonInput.wasShortReleased());
   const bool pagePressed =
       SETTINGS.vibration == CrossPointSettings::VIBRATION_TOUCH_PAGE && gpio.wasCapacitivePagePressed();
@@ -454,8 +454,8 @@ bool MappedInputManager::wasLightPanelGesture() const { return wasTopEdgeDownSwi
 bool MappedInputManager::wasPowerConfirmClick() const {
   if (!gpio.hasTouch() || SETTINGS.shortPwrBtn != CrossPointSettings::SHORT_PWRBTN::PWR_CONFIRM) return false;
   if (CrossPointSettings::hasPowerDoubleClick() && SETTINGS.doublePwrBtn != CrossPointSettings::IGNORE) return false;
-  // CrossMono: also a click that update(true) saw, none while the Home chord holds the keys (mono/PowerRelease.h).
-  return wasShortPowerReleased() || (mono::powerRelease().wasReleased() && !mono::homeChord().isActive());
+  // CrossMono: not a click that a transfer read; it would act on the result screen (mono/PowerRelease.h).
+  return wasShortPowerReleased() && !mono::powerRelease().pressedInTransfer();
 }
 #endif
 

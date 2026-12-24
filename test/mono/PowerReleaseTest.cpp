@@ -8,8 +8,8 @@ constexpr bool MAIN_LOOP = false;  // MappedInputManager::update()
 constexpr bool TRANSFER = true;    // MappedInputManager::update(true)
 
 // Feeds one input update and returns whether the release is reported after it.
-bool step(mono::PowerRelease& release, const bool deferred, const bool released = false) {
-  release.update(deferred, released);
+bool step(mono::PowerRelease& release, const bool deferred, const bool released = false, const bool held = false) {
+  release.update(deferred, held, released);
   return release.wasReleased();
 }
 
@@ -76,6 +76,47 @@ TEST(PowerRelease, ForgetLeavesTheCurrentReport) {
   release.forget();
   EXPECT_TRUE(release.wasReleased());
   EXPECT_FALSE(step(release, MAIN_LOOP));
+}
+
+TEST(PowerRelease, PressInTransferIsKnownUntilItsRelease) {
+  // The transfer ends between the press and the release of one click.
+  mono::PowerRelease release;
+  EXPECT_FALSE(release.pressedInTransfer());
+  step(release, TRANSFER, false, true);
+  EXPECT_TRUE(release.pressedInTransfer());
+  EXPECT_FALSE(step(release, MAIN_LOOP, true));
+  EXPECT_TRUE(release.pressedInTransfer());
+  step(release, MAIN_LOOP);
+  EXPECT_FALSE(release.pressedInTransfer());
+}
+
+TEST(PowerRelease, ScreenChangeKeepsThePressInTransfer) {
+  mono::PowerRelease release;
+  step(release, TRANSFER, false, true);
+  release.forget();
+  step(release, MAIN_LOOP, true);
+  EXPECT_TRUE(release.pressedInTransfer());
+}
+
+TEST(PowerRelease, NextClickIsNotATransferPress) {
+  // A click that ends in the transfer's last update, and a second one that the main loop reads right after it.
+  mono::PowerRelease release;
+  step(release, TRANSFER, false, true);
+  step(release, TRANSFER, true);
+  EXPECT_TRUE(release.pressedInTransfer());
+  step(release, MAIN_LOOP, false, true);
+  EXPECT_FALSE(release.pressedInTransfer());
+  step(release, MAIN_LOOP, true);
+  EXPECT_FALSE(release.pressedInTransfer());
+}
+
+TEST(PowerRelease, MainLoopPressIsNotATransferPress) {
+  mono::PowerRelease release;
+  step(release, TRANSFER);
+  step(release, MAIN_LOOP, false, true);
+  EXPECT_FALSE(release.pressedInTransfer());
+  step(release, MAIN_LOOP, true);
+  EXPECT_FALSE(release.pressedInTransfer());
 }
 
 }  // namespace

@@ -42,8 +42,8 @@ Every screen must be possible to leave.
 - [ ] Both side keys held (about 650 ms) go Home from the reader, the file browser, settings and a Wi-Fi screen,
       like the bottom-edge swipe. The frontlight panel and the list-style reader menu close instead; the toolbar
       reader menu (the default with touch) goes Home. On Home they do nothing. Letting go of the keys one after
-      the other, quickly or after a second, moves no selection and opens nothing on Home. With Short Power Button
-      Click set to Bookmark, the chord goes Home and adds no bookmark. While USB drive mode waits for the computer,
+      the other, quickly or after a second, moves no selection and opens nothing on Home. With Power button →
+      Short click set to Bookmark, the chord goes Home and adds no bookmark. While USB drive mode waits for the computer,
       the chord leaves it; once the computer has the card, nothing happens.
 - [ ] Tilt page turn: Settings → Controls → Tilt Page Turn = Normal. In the reader, a quick flick of the device turns
       a page forward or back, in portrait and in landscape. Inverted swaps the two directions; Off stops it. The
@@ -58,6 +58,11 @@ Every screen must be possible to leave.
       Refresh Screen it refreshes. A click during an upload from the browser sleeps the device at once, and after
       wake the unfinished file is not on the card. Holding both side keys and Back still leave the screen
       (GitHub #25).
+- [ ] Settings → Controls → Power button → Short click = Confirm, Double click = Ignore: a click during a font download
+      (Settings → Reader → Manage Fonts), in the middle of the progress bar, does nothing, and the message after the
+      download stays until a new click. The button is read at most four times a second, so a click right at the start
+      or the end of the bar can still count as Confirm on the next screen. With Short click = Refresh Screen, a click
+      in the middle of the bar refreshes the screen after the download.
 - [ ] Start a font upload from the web page's Fonts tab (it goes over plain HTTP; a file of some MB), and hold both
       side keys while it runs: the device goes Home, and the unfinished font is not in the list. The same with
       `curl -F "file=@book.epub" "http://crossmono.local/upload?path=/"`.

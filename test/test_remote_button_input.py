@@ -403,12 +403,57 @@ void checkPowerClicks() {
   checkSleepDispatch(input, gpio);
 }
 
+// CrossMono: a power click that a transfer reads with update(true) reaches the next main-loop update once, for sleep and
+// Refresh Screen, but never as Confirm (mono/PowerRelease.h).
+void checkTransferPowerClick() {
+  using Button = MappedInputManager::Button;
+  BoardConfig::x4Pro = false;
+  SETTINGS.doublePwrBtn = CrossPointSettings::IGNORE;
+  HalGPIO gpio;
+  GfxRenderer renderer;
+  MappedInputManager input(gpio, renderer);
+  input.beginPowerInput(false, false);
+  gpio.button = HalGPIO::BTN_POWER;
+  gpio.powerHeldMs = 0;  // The Paper Mono SDK reports a PMIC click with a zero hold duration.
+  const auto frame = [&](bool transfer, bool held, bool released) {
+    clockMs += 10;
+    gpio.held = held; gpio.released = released;
+    input.update(transfer);
+  };
+  for (const auto action : {CrossPointSettings::FORCE_REFRESH, CrossPointSettings::PWR_CONFIRM}) {
+    SETTINGS.shortPwrBtn = action;
+    frame(true, true, false);
+    frame(true, false, true);
+    frame(true, false, false);
+    frame(false, false, false);
+    assert(input.wasPowerSingleClick() && input.wasReleased(Button::Power));
+    assert(!input.wasPressed(Button::Confirm) && !input.wasReleased(Button::Confirm));
+    frame(false, false, false);
+    assert(!input.wasPowerSingleClick());
+    // The transfer ends between the press and the release.
+    frame(true, true, false);
+    frame(false, false, true);
+    assert(input.wasPowerSingleClick());
+    assert(!input.wasPressed(Button::Confirm) && !input.wasReleased(Button::Confirm));
+    frame(false, false, false);
+  }
+#if FREEINK_CAP_TOUCH
+  // A click that the main loop reads itself is still Confirm, also right after a click that the transfer read.
+  frame(true, true, false);
+  frame(true, false, true);
+  frame(false, true, false);
+  frame(false, false, true);
+  assert(input.wasReleased(Button::Confirm));
+#endif
+}
+
 int main() {
   for (const bool x4Pro : {false, true}) {
     BoardConfig::x4Pro = x4Pro;
     checkRemoteButtons();
   }
   checkPowerClicks();
+  checkTransferPowerClick();
 }
 """
 harness = harness.replace("PICKER_CONFIRM_CONDITION", picker_confirm)
