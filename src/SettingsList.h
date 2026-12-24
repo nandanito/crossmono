@@ -280,10 +280,22 @@ inline SettingInfo buildDoublePowerButtonSetting() {
 }
 
 inline std::vector<StrId> homeThemeValues() {
-  static constexpr StrId VALUES[] = {StrId::STR_THEME_CLASSIC, StrId::STR_THEME_LYRA, StrId::STR_THEME_LYRA_EXTENDED,
-                                     StrId::STR_THEME_ROUNDEDRAFF, StrId::STR_THEME_COVER_GRID};
+  static constexpr StrId VALUES[] = {StrId::STR_THEME_CLASSIC,       StrId::STR_THEME_LYRA,
+                                     StrId::STR_THEME_LYRA_EXTENDED, StrId::STR_THEME_ROUNDEDRAFF,
+                                     StrId::STR_THEME_COVER_GRID,
+#if FREEINK_DEVICE_PAPERMONO
+                                     StrId::STR_THEME_CROSSMONO
+#endif
+  };
+#if FREEINK_DEVICE_PAPERMONO
+  // CrossMono: the setting stores the position in this list, so Cover Grid keeps its place even without PSRAM, where
+  // UITheme::setTheme() shows Lyra for it.
+  static_assert(std::size(VALUES) == CrossPointSettings::CROSSMONO + 1);
+  return {std::begin(VALUES), std::end(VALUES)};
+#else
   const size_t count = UITheme::supportsCoverGrid() ? std::size(VALUES) : std::size(VALUES) - 1;
   return {VALUES, VALUES + count};
+#endif
 }
 
 using SettingVisitor = void (*)(void* context, SettingInfo& info);
