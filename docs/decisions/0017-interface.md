@@ -184,7 +184,7 @@ where they differ.
 - **USB Drive has no control-center slot.** That screen owns the SD card and blocks the control center.
 - **The buttons are outlined, the model name is not,** so that the only label in the bar does not look like a button.
   A label that is wider than its slot switches the whole bar to the small font.
-- **Hooks in `MappedInputManager.cpp`:** five, and one more for Menu on the reading page. The seams table in
+- **Hooks in `MappedInputManager.cpp`:** six, and one more for Menu on the reading page. The seams table in
   [upstream-sync.md](../upstream-sync.md#seams-upstream-files-we-edit) has the current list.
 - **Home on the bar always goes Home.** The Home swipe can mean something else: in the reader's list menu it closes the
   menu. That stays, but the button does what it says.

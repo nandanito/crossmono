@@ -415,10 +415,6 @@ bool MappedInputManager::wasEdgeSwipe(const freeink::ui::ScreenEdge edge) const 
 }
 
 bool MappedInputManager::wasBackGesture() const {
-  if (mono::navBarTapped(gpio, renderer, mono::NavSlot::Back)) {  // CrossMono: the bar's Back (mono/NavBar.h)
-    rememberTouchHeldTime();
-    return true;
-  }
   // Tap on the header back button (rect recorded by BaseTheme::drawHeader;
   // empty on screens without one). Folded into Button::Back alongside the
   // swipe so every activity's existing Back handling picks it up.
@@ -484,6 +480,10 @@ bool MappedInputManager::wasPressed(const Button button) const {
     return true;
   if (button == Button::Confirm && homeAction == HomeButtonAction::Confirm) return true;
   if (button == Button::Back && wasBackGesture()) return true;
+  if (button == Button::Back && mono::navBarTapped(gpio, renderer, mono::NavSlot::Back)) {
+    rememberTouchHeldTime();  // CrossMono: the bar's Back is a button, not the swipe, which a book ignores
+    return true;
+  }
 #if FREEINK_CAP_TOUCH
   if (button == Button::Confirm && wasPowerConfirmClick()) return true;
 #endif
@@ -504,6 +504,10 @@ bool MappedInputManager::wasReleased(const Button button) const {
     return true;
   if (button == Button::Confirm && homeAction == HomeButtonAction::Confirm) return true;
   if (button == Button::Back && wasBackGesture()) return true;
+  if (button == Button::Back && mono::navBarTapped(gpio, renderer, mono::NavSlot::Back)) {
+    rememberTouchHeldTime();  // CrossMono: the bar's Back is a button, not the swipe, which a book ignores
+    return true;
+  }
 #if FREEINK_CAP_TOUCH
   if (button == Button::Confirm && wasPowerConfirmClick()) return true;
 #endif
