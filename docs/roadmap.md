@@ -165,3 +165,11 @@ Criteria:
 - [ ] Upstream sync at most one CrossPoint release behind.
 - [ ] No open P1 hardware bugs.
 - [ ] Show HN post.
+
+## Not scheduled
+
+Ideas that are wanted but have no version yet.
+
+- **A choice for the right button of the navigation bar:** the control center (default), or for example the light on and
+  off, or a screen refresh. Back and Home stay fixed, so that every screen keeps a visible way out
+  ([0017](decisions/0017-interface.md)). Asked for by Nandan in the first device test of the bar, 2026-12-24.

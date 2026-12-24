@@ -13,9 +13,9 @@
 #include "CrossPointSettings.h"
 #include "MappedInputManager.h"
 #include "activities/ActivityManager.h"
-#include "components/icons/listIcons.h"
 #include "fontIds.h"
 #include "mono/Model.h"
+#include "mono/images/navBarIcons.h"
 
 namespace fui = freeink::ui;
 
@@ -53,7 +53,7 @@ fui::GestureBarButton barButton(const NavSlot slot, const char* back) {
       button.state = fui::StateDisabled;  // no outline: a label, not a button
       break;
     case NavSlot::ControlCenter:
-      button.icon = fui::bitmapFromIcon(icon_sun_24);
+      button.icon = fui::bitmapFromIcon(icon_sliders_horizontal_24);
       break;
   }
   return button;
