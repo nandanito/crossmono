@@ -21,10 +21,15 @@ namespace {
 constexpr fui::ActionId ACTION_KEY = 1;
 constexpr int KEYBOARD_MIN_GAP = 6;
 constexpr int KEYBOARD_PANEL_PADDING = 4;
+constexpr int KEYBOARD_MAX_ROWS = 5;  // letters with a row of digits
 constexpr int BUTTON_KEY_HEIGHT = 42;
 constexpr int BUTTON_KEYBOARD_HINT_GAP = 4;
 
 int keyboardGap(const ThemeMetrics& metrics) { return std::max(metrics.keyboardKeySpacing, KEYBOARD_MIN_GAP); }
+
+int keyboardSpacing(const ThemeMetrics& metrics, const int rows) {
+  return (rows > 1 ? (rows - 1) * keyboardGap(metrics) : 0) + KEYBOARD_PANEL_PADDING * 2;
+}
 
 int keyboardHintGap(const ThemeMetrics& metrics, const bool hasTouch) {
   return hasTouch ? metrics.verticalSpacing - metrics.keyboardVerticalOffset : BUTTON_KEYBOARD_HINT_GAP;
@@ -489,7 +494,9 @@ bool KeyboardEntryActivity::cursorPositionFromPoint(const int x, const int y, si
     const int lineStartX = centerText ? textLeft + (maxLineWidth - textWidth) / 2 : textLeft;
     const bool isRtl = rangeIsRtl(displayText, lineStartIdx, lineEndIdx);
 
-    if (y >= lineY - metrics.verticalSpacing && y < lineY + lineHeight + metrics.verticalSpacing) {
+    // CrossMono: only the last line takes taps below it; under the others is the next line.
+    const int tapPadding = lineEndIdx == static_cast<int>(displayText.length()) ? metrics.verticalSpacing : 0;
+    if (y >= lineY - metrics.verticalSpacing && y < lineY + lineHeight + tapPadding) {
       if (x <= lineStartX) {
         position = static_cast<size_t>(isRtl ? lineEndIdx : lineStartIdx);
         return true;
@@ -544,14 +551,15 @@ int KeyboardEntryActivity::inputTop() const {
 int KeyboardEntryActivity::keysHeight() const {
   const auto& metrics = UITheme::getInstance().getMetrics();
   const int rows = currentLayout().rowCount;
-  const int spacing = (rows > 1 ? (rows - 1) * keyboardGap(metrics) : 0) + KEYBOARD_PANEL_PADDING * 2;
-  if (!mappedInput.hasTouch()) return rows * BUTTON_KEY_HEIGHT + spacing;
+  if (!mappedInput.hasTouch()) return rows * BUTTON_KEY_HEIGHT + keyboardSpacing(metrics, rows);
   // CrossMono: keys that would cover the entry (two lines and the line below them) shrink, down to BUTTON_KEY_HEIGHT.
   const int inputBottom = inputTop() + 2 * renderer.getLineHeight(UI_12_FONT_ID) + metrics.verticalSpacing + 4;
   const int room =
       renderer.getScreenHeight() - metrics.buttonHintsHeight - keyboardHintGap(metrics, true) - inputBottom;
-  const int fitting = std::max(BUTTON_KEY_HEIGHT, (room - spacing) / rows);
-  return rows * std::min(metrics.keyboardKeyHeight, fitting) + spacing;
+  // The keys of every layer get the same height, so that the lowest row stays in place when the layer changes.
+  const int fitting =
+      std::max(BUTTON_KEY_HEIGHT, (room - keyboardSpacing(metrics, KEYBOARD_MAX_ROWS)) / KEYBOARD_MAX_ROWS);
+  return rows * std::min(metrics.keyboardKeyHeight, fitting) + keyboardSpacing(metrics, rows);
 }
 
 fui::Rect KeyboardEntryActivity::keyboardRect() const {

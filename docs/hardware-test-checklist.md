@@ -49,7 +49,8 @@ Every screen must be possible to leave.
       a page forward or back, in portrait and in landscape. Inverted swaps the two directions; Off stops it. The
       setting is listed only when the motion sensor was found at boot.
 - [ ] In a book turned to landscape, rename a bookmark: the text field is free of the letter keyboard and of the symbols
-      keyboard, a tap in the text moves the cursor, and every key of the lowest row works.
+      keyboard, a tap in the text moves the cursor, also in the second line of a long name, and every key of the lowest
+      row works.
 
 ## Power
 
