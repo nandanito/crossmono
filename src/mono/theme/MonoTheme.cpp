@@ -29,6 +29,7 @@ namespace {
 constexpr int RULE_GAP = 5;  // between the rule and the slots
 constexpr int SIDE_GAP = 3;  // between the bezel and the outer slots
 constexpr int GAP = 8;       // between two slots
+constexpr int LABEL_HEIGHT = 27;
 
 const char* backLabel(const char* const (&labels)[4]) {
   const auto order = MappedInputManager::frontButtonsInPhysicalOrder();
@@ -50,7 +51,6 @@ fui::GestureBarButton barButton(const NavSlot slot, const char* back) {
       break;
     case NavSlot::Model:
       button.label = name();
-      button.state = fui::StateDisabled;  // no outline: a label, not a button
       break;
     case NavSlot::ControlCenter:
       button.icon = fui::bitmapFromIcon(icon_sliders_horizontal_24);
@@ -111,11 +111,11 @@ void MonoTheme::drawButtonHints(GfxRenderer& renderer, const char* btn1, const c
   if (slots.left != NavSlot::Empty) bar.left.label = back;  // also for Home, where it is the screen's own label
   bar.center = barButton(slots.centre, back);
   bar.right = barButton(slots.right, back);
-  int bezelTop, bezelRight, bezelBottom, bezelLeft;
+  int bezelTop, bezelRight, bezelBottom, bezelLeft;  // the bar needs the sides only
   renderer.getOrientedViewableTRBL(&bezelTop, &bezelRight, &bezelBottom, &bezelLeft);
   const fui::Rect row{static_cast<int16_t>(bezelLeft + SIDE_GAP), static_cast<int16_t>(top + RULE_GAP),
                       static_cast<int16_t>(width - bezelLeft - bezelRight - 2 * SIDE_GAP),
-                      static_cast<int16_t>(NAV_BAR_HEIGHT - RULE_GAP - bezelBottom - 1)};
+                      static_cast<int16_t>(NAV_BAR_HEIGHT - RULE_GAP)};
   // "PaperMono-Lite" and a few translations are too wide for a slot; then the whole bar takes the small font.
   constexpr int BUTTON_PADDING = 4;  // left and right, the default of fui::ButtonProps
   const int slotTextWidth = (row.width - 2 * GAP) / 3 - 2 * BUTTON_PADDING;
@@ -126,12 +126,24 @@ void MonoTheme::drawButtonHints(GfxRenderer& renderer, const char* btn1, const c
   bar.text.font = allFit ? fui::GfxRendererTarget::FONT_BODY : fui::GfxRendererTarget::FONT_SMALL;
   bar.gap = GAP;
   bar.styles = fui::plainStyles();
-  bar.styles.normal.border = fui::Paint::solid(fui::Color::Black);
-  bar.styles.normal.borderWidth = 1;
-  bar.styles.normal.radius = static_cast<uint8_t>(MonoMetrics::values.controlRadius);
+  bar.styles.explicitlySet = true;
+
   // Draws only: this frame drops touch areas. The taps are in mono/NavBar.cpp.
   fui::GfxRendererFrame<1> ui(renderer, SMALL_FONT_ID, UI_10_FONT_ID, UI_12_FONT_ID);
-  fui::gestureBar(ui.frame, row, bar);
+  // A button is outlined, the model's name is not. The outlines run down to the edge of the screen, like Lyra's hints:
+  // a line above the edge disappears behind the case when the device is seen from below.
+  fui::Stack<3> cells(row, fui::Axis::Row, GAP);
+  for (int i = 0; i < 3; ++i) cells.flex(1);
+  cells.layout();
+  const NavSlot slot[3] = {slots.left, slots.centre, slots.right};
+  for (uint8_t i = 0; i < 3; ++i) {
+    if (slot[i] == NavSlot::Empty || slot[i] == NavSlot::Model) continue;
+    ui.target.stroke(cells.rect(i), fui::Paint::solid(fui::Color::Black), 1,
+                     static_cast<uint8_t>(MonoMetrics::values.controlRadius), fui::CornerTopLeft | fui::CornerTopRight);
+  }
+  // The labels sit a little higher than the middle, in the part that is always visible.
+  const fui::Rect labelRow{row.x, static_cast<int16_t>(row.y - 1), row.width, LABEL_HEIGHT};
+  fui::gestureBar(ui.frame, labelRow, bar);
 }
 
 }  // namespace mono
