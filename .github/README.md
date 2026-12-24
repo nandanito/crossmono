@@ -73,8 +73,8 @@ CrossPoint devices. On CrossMono:
 
 - **Keys.** The PaperMono has two keys and a touch screen. A short press on a key moves up or down. Holding one
   key for a little over half a second is Back or Confirm. Holding both keys for the same time goes Home from any
-  screen. The power button puts the device to sleep, or does what Settings → Controls → Short Power Button Click
-  is set to.
+  screen. The power button puts the device to sleep, or does what Settings → Controls → Power button →
+  Short click is set to.
 - **Name and logo.** The boot and sleep screens, About and the web interface show CrossMono where the guide says
   CrossPoint.
 - **Model.** Settings → System → Model, and the Model row in About, are CrossMono's.
