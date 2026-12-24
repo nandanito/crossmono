@@ -31,7 +31,7 @@ record that supersedes it.
 | 0004 | SemVer `0.y.z`, tags without `v`, rc `0.1.0-rc.1`, dev `0.1.0-dev+<sha>`; Keep a Changelog |
 | 0005 | CrossPlay partition table (2 × 0x7F0000, no spiffs); size gate 85 % warn / 95 % fail; first install is a full flash |
 | 0006 | Remove features by flags, `lib_deps` and env only; never delete upstream files |
-| 0007 | 1-bit fast UI, AA text, own theme, visible nav bar; grey only on hero surfaces; 0.1.0 is branding only |
+| 0007 | 1-bit fast UI, AA text, own theme, visible nav bar; grey only on hero surfaces (details: 0017); 0.1.0 is branding only |
 | 0008 | Cues and sensors → theme → NFC → LoRa → mic + AI; drivers in SDK style in `lib/mono-*`; SDK pin follows upstream (exception: 0015); 0.2.0 part replaced by 0014 |
 | 0009 | OTA bin + full bin + elf + SHA256SUMS + manifest + LICENSE.txt; ESP Web Tools on GitHub Pages; esptool fallback |
 | 0010 | Own GitHub Actions: format, cppcheck, builds, host tests, size gate, stack budget, release, Pages |
@@ -41,6 +41,7 @@ record that supersedes it.
 | 0014 | 0.2.0 = Home from the keys (#5), LED and sound cues, `crossmono.local` (#16); SDK's `LedManager`/`Buzzer`, policy in `src/mono/`, no `lib/mono-*` drivers; badge → 0.3.0; rotation and RTC timer wake out |
 | 0015 | SDK pin = the base's, unless a release needs a fix it lacks: then the commit CrossPoint `develop` pins, recorded; 0.2.0 pins `6a208c0` (GitHub download headers); back on CrossPoint's pin since the 2.1.0 sync |
 | 0016 | Patch release = everything between two milestones (fixes, a CrossPoint sync, small items); 0.2.2 = 2.1.0 base + candidate channel: setting Release Candidates, `crossmono.github.io/ota/candidate.json` written by the site run; `dev` < `rc.N` < final; amends 0004 and 0009 |
+| 0017 | 0.3.0: own theme class derived from Lyra, default with a one-time switch; the bar is that theme's `drawButtonHints` strip (40 px, Portrait), taps routed like the header back arrow; on the reading page too, with a setting; model badge in the bar on Home; the interface adds no grey refresh; named exceptions without a visible exit |
 
 Plans: [docs/roadmap.md](docs/roadmap.md) (the root `ROADMAP.md` is CrossPoint's). Versions:
 [VERSIONING.md](VERSIONING.md). Releases: [RELEASING.md](RELEASING.md). Upstream merges:

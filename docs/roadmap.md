@@ -104,11 +104,15 @@ CrossPoint `develop` pins ([0015](decisions/0015-sdk-pin-ahead-of-a-release.md))
 
 Acceptance criteria:
 
-- [ ] CrossMono theme, in our files: 1-bit, anti-aliased text, grey only on covers, sleep screen and About.
-- [ ] Visible touch navigation bar (FreeInk UI `gesture-bar`) on every screen, including the reader.
-- [ ] Every screen can be left by a visible control, not only by a gesture.
-- [ ] Model badge, which also shows the model on Home ([0012](decisions/0012-boot-model-probe.md),
-      [0014](decisions/0014-cues-and-keys.md)).
+The design is in [0017](decisions/0017-interface.md).
+
+- [ ] CrossMono theme, in our files: Lyra's layout with the navigation bar and the model badge. It is the default, and
+      a device that updates switches to it once. It stays 1-bit and adds no grey refresh.
+- [ ] Visible touch navigation bar on every screen that has a hint strip (lists, settings, popups, sub-screens), and on
+      the reading page of EPUB, TXT and Markdown books, where a setting hides it.
+- [ ] Every screen can be left by a visible control, except the ones that 0017 names: the control center, XTC pages,
+      rotated reading, the SD card error at boot, and busy states.
+- [ ] Model badge on Home, in the navigation bar.
 - [x] Opt-in "release candidate" update channel: shipped in `0.2.2`, so that 0.3.0's own candidates reach the devices
       that opted in ([0016](decisions/0016-patch-releases-and-candidate-channel.md)).
 
@@ -116,8 +120,10 @@ Built on CrossPoint 2.1.0: synced on 2026-12-16 to `67cd59b8`, FreeInk SDK `f588
 ([upstream-sync.md](upstream-sync.md)); the touch bring-up workaround for #4 went with it. The sync ships in `0.2.2`,
 before this milestone. The next sync comes right after 0.3.0, not inside it.
 
-Upstream-facing work: report navigation gaps that also affect CrossPoint (screens that can be left only by
-gesture).
+Upstream-facing work: report the navigation gaps that also affect CrossPoint (no Close control in the control center, no
+visible exit on an XTC page, the SD card error at boot that takes no input). Footnotes that could not be chosen by touch
+are already fixed there (crosspoint-reader#4842). Offer Home from the keys and the power click kept during transfers
+(patches rebuilt 2026-12-24 on CrossPoint `develop`), and open the Discussion about cues; Nandan posts.
 
 ## 0.4.0: NFC (full model)
 
