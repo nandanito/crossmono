@@ -183,8 +183,8 @@ where they differ.
   of every page. They get their bar together with the reading page. Each needs one line (`mono::OverBookPage`).
 - **No control-center slot on USB Drive and on busy screens.** USB Drive owns the SD card and blocks the control center.
   A download blocks it too, so a screen whose Back label is "Cancel" shows only Cancel and Home.
-- **The bar on the panel keeps its taps while its screen is drawn again.** The new bar replaces it, or it ends with a
-  frame that has none. Otherwise a tap on a visible button could reach the page below, for example turn a page.
+- **The bar on the panel keeps its taps while its screen is drawn again.** The new bar replaces it as soon as it is drawn,
+  like the rows of a list, or it ends with a frame that has none. Otherwise a tap on a visible button could reach the page below, for example turn a page.
 - **The buttons are outlined, the model name is not,** so that the only label in the bar does not look like a button.
   A label that is wider than its slot switches the whole bar to the small font.
 - **Hooks in `MappedInputManager.cpp`:** six, and one more for Menu on the reading page. The seams table in

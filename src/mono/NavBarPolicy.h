@@ -39,10 +39,12 @@ struct NavScreen {
 constexpr NavSlots navSlots(const NavScreen& screen) {
   if (!screen.portrait) return {};
   NavSlots slots;
-  if (screen.hasBack) slots.left = NavSlot::Back;
+  const bool homeOnTheLeft = screen.hasBack && screen.backGoesHome;
+  // Home itself, not Back: the file browser ignores a long Back at its top folder, and a slow tap would be one.
+  if (screen.hasBack) slots.left = homeOnTheLeft ? NavSlot::Home : NavSlot::Back;
   if (screen.home) {
     slots.centre = NavSlot::Model;
-  } else if (!(screen.hasBack && screen.backGoesHome)) {
+  } else if (!homeOnTheLeft) {
     slots.centre = NavSlot::Home;
   }
   if (screen.controlCenter) slots.right = NavSlot::ControlCenter;

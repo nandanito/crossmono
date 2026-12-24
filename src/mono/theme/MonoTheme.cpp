@@ -108,6 +108,7 @@ void MonoTheme::drawButtonHints(GfxRenderer& renderer, const char* btn1, const c
   // Used only while drawing, and one screen draws at a time; its styles are too big for the stack.
   static fui::GestureBarProps bar;
   bar.left = barButton(slots.left, back);
+  if (slots.left != NavSlot::Empty) bar.left.label = back;  // also for Home, where it is the screen's own label
   bar.center = barButton(slots.centre, back);
   bar.right = barButton(slots.right, back);
   int bezelTop, bezelRight, bezelBottom, bezelLeft;

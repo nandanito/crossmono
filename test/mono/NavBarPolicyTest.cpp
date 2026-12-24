@@ -32,10 +32,10 @@ TEST(NavBarSlots, ScreenWithoutABackLabelStillGoesHome) {
 }
 
 TEST(NavBarSlots, BackThatSaysHomeIsTheOnlyHome) {
-  // File browser at the top folder, Library.
+  // File browser at the top folder, Library. It is Home and not Back, so that a slow tap works too.
   constexpr NavSlots slots =
       mono::navSlots({.portrait = true, .home = false, .hasBack = true, .backGoesHome = true, .controlCenter = true});
-  EXPECT_EQ(slots, (NavSlots{NavSlot::Back, NavSlot::Empty, NavSlot::ControlCenter}));
+  EXPECT_EQ(slots, (NavSlots{NavSlot::Home, NavSlot::Empty, NavSlot::ControlCenter}));
 }
 
 TEST(NavBarSlots, HomeShowsTheModel) {
@@ -68,7 +68,7 @@ TEST(NavBarSlots, EveryPortraitScreenHasAWayOut) {
     for (const bool goesHome : {false, true}) {
       const NavSlots slots = mono::navSlots(
           {.portrait = true, .home = false, .hasBack = back, .backGoesHome = goesHome, .controlCenter = true});
-      EXPECT_TRUE(slots.centre == NavSlot::Home || (slots.left == NavSlot::Back && goesHome));
+      EXPECT_TRUE(slots.centre == NavSlot::Home || slots.left == NavSlot::Home);
     }
   }
 }
