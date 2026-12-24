@@ -13,8 +13,8 @@ section: the release page does not resolve links relative to the repository.
 
 - With Settings → Controls → Power button → Short click set to Confirm (and Double click left at Ignore), a click while
   the progress bar of a download was moving (OPDS Browser, Plugins, Manage Fonts) could act on the screen that came
-  after it, for example start the download again. Such a click now does nothing. With Short click set to Ignore, Sleep
-  or Refresh Screen, it still acts when the download has finished.
+  after it, for example start the download again. Such a click now does nothing. With Short click set to Ignore or
+  Sleep, it still puts the device to sleep when the download has finished.
 
 ### Upstream
 
