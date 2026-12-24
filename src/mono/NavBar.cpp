@@ -1,0 +1,68 @@
+#include "NavBar.h"
+
+#include <BoardConfig.h>
+
+#if FREEINK_DEVICE_PAPERMONO
+#include <GfxRenderer.h>
+#include <HalGPIO.h>
+
+#include <atomic>
+
+#include "activities/ActivityManager.h"
+#endif
+
+namespace mono {
+
+#if FREEINK_DEVICE_PAPERMONO
+
+namespace {
+std::atomic<uint32_t> drawnBar{0};  // packNavBar()
+std::atomic<uint8_t> overBookPages{0};
+
+NavSlots slotsOnScreen(const GfxRenderer& renderer) {
+  if (renderer.getOrientation() != GfxRenderer::Orientation::Portrait) return {};
+  return unpackNavBar(drawnBar.load(std::memory_order_relaxed), activityManager.visit());
+}
+}  // namespace
+
+void setNavBar(const NavSlots& slots) {
+  drawnBar.store(packNavBar(slots, activityManager.visit()), std::memory_order_relaxed);
+}
+
+void clearNavBar() { drawnBar.store(0, std::memory_order_relaxed); }
+
+OverBookPage::OverBookPage() { overBookPages.fetch_add(1, std::memory_order_relaxed); }
+OverBookPage::~OverBookPage() { overBookPages.fetch_sub(1, std::memory_order_relaxed); }
+bool overBookPage() { return overBookPages.load(std::memory_order_relaxed) != 0; }
+
+bool navBarCovers(const GfxRenderer& renderer, const float nx, const float ny) {
+  if (slotsOnScreen(renderer).empty()) return false;
+  int x = 0;
+  int y = 0;
+  renderer.tapToLogical(nx, ny, x, y);
+  return navBarContains(x, y, renderer.getScreenWidth(), renderer.getScreenHeight());
+}
+
+bool navBarTapped(const HalGPIO& gpio, const GfxRenderer& renderer, const NavSlot slot) {
+  float nx = 0.0f;
+  float ny = 0.0f;
+  if (!gpio.wasTouchTap(nx, ny)) return false;
+  int x = 0;
+  int y = 0;
+  renderer.tapToLogical(nx, ny, x, y);
+  return navSlotAt(slotsOnScreen(renderer), x, y, renderer.getScreenWidth(), renderer.getScreenHeight()) == slot;
+}
+
+#else
+
+void setNavBar(const NavSlots&) {}
+void clearNavBar() {}
+OverBookPage::OverBookPage() {}
+OverBookPage::~OverBookPage() {}
+bool overBookPage() { return false; }
+bool navBarCovers(const GfxRenderer&, float, float) { return false; }
+bool navBarTapped(const HalGPIO&, const GfxRenderer&, NavSlot) { return false; }
+
+#endif  // FREEINK_DEVICE_PAPERMONO
+
+}  // namespace mono

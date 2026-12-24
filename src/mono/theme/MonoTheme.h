@@ -5,6 +5,7 @@
 #if FREEINK_DEVICE_PAPERMONO
 
 #include "components/themes/lyra/LyraTheme.h"
+#include "mono/NavBar.h"
 
 // The CrossMono theme (ADR 0017): Lyra, with CrossMono's changes on top. PaperMono builds only.
 namespace mono {
@@ -18,7 +19,20 @@ constexpr ThemeMetrics values = [] {
 }();
 }  // namespace MonoMetrics
 
-class MonoTheme : public LyraTheme {};
+// The strip for the button hints, which CrossPoint's themes leave out on a touch board, shows the navigation bar
+// (mono/NavBar.h). UITheme::getMetrics() keeps the strip's height for this theme.
+class MonoTheme : public LyraTheme {
+ public:
+  ~MonoTheme() override;
+  void drawHeader(const GfxRenderer& renderer, Rect rect, const char* title, const char* subtitle = nullptr,
+                  bool backButton = true) const override;
+  void drawButtonHints(GfxRenderer& renderer, const char* btn1, const char* btn2, const char* btn3,
+                       const char* btn4) const override;
+
+ private:
+  // The header drawn last was Home's. Home draws its header and then its hints, in one render.
+  mutable bool homeHeader = false;
+};
 
 }  // namespace mono
 

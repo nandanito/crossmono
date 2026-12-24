@@ -12,6 +12,7 @@
 #include "components/HeaderBackTapTarget.h"
 #include "components/UITheme.h"
 #include "mono/KeyChord.h"
+#include "mono/NavBar.h"
 
 namespace fui = freeink::ui;
 
@@ -273,6 +274,7 @@ bool MappedInputManager::wasScreenTapped(int& x, int& y) const {
   float nx = 0.0f;
   float ny = 0.0f;
   if (!gpio.wasTouchTap(nx, ny)) return false;
+  if (mono::navBarCovers(renderer, nx, ny)) return false;  // CrossMono: a tap on the navigation bar (mono/NavBar.h)
   int tapX = 0;
   int tapY = 0;
   renderer.tapToLogical(nx, ny, tapX, tapY);
@@ -308,6 +310,7 @@ bool MappedInputManager::wasScreenLongPress(int& x, int& y) const {
   float nx = 0.0f;
   float ny = 0.0f;
   if (!gpio.wasTouchLongPress(nx, ny)) return false;
+  if (mono::navBarCovers(renderer, nx, ny)) return false;  // CrossMono: a slow tap on the bar stays a tap
   // Consuming the long-press implies acting on it: suppress the rest of the
   // contact so the finger lift can't also tap whatever the action opened.
   gpio.suppressTouchContact();
@@ -412,6 +415,10 @@ bool MappedInputManager::wasEdgeSwipe(const freeink::ui::ScreenEdge edge) const 
 }
 
 bool MappedInputManager::wasBackGesture() const {
+  if (mono::navBarTapped(gpio, renderer, mono::NavSlot::Back)) {  // CrossMono: the bar's Back (mono/NavBar.h)
+    rememberTouchHeldTime();
+    return true;
+  }
   // Tap on the header back button (rect recorded by BaseTheme::drawHeader;
   // empty on screens without one). Folded into Button::Back alongside the
   // swipe so every activity's existing Back handling picks it up.
@@ -442,13 +449,17 @@ bool MappedInputManager::wasReaderMenuSwipeUp() const { return gpio.hasHomeKey()
 
 bool MappedInputManager::wasHomeGesture() const {
   if (mono::homeChord().wasPressed()) return true;  // CrossMono: both side keys held (mono/KeyChord.h)
+  if (mono::navBarTapped(gpio, renderer, mono::NavSlot::Home)) return true;  // CrossMono: the bar's Home
 #ifdef CROSSPOINT_SERIAL_TEST_HOOKS
   if (remoteInput.button == RemoteButton::Home) return true;
 #endif
   return gpio.hasHomeKey() ? homeAction == HomeButtonAction::Home : wasBottomEdgeUpSwipe();
 }
 
-bool MappedInputManager::wasLightPanelGesture() const { return wasTopEdgeDownSwipe(); }
+bool MappedInputManager::wasLightPanelGesture() const {
+  // CrossMono: or the navigation bar's control center (mono/NavBar.h).
+  return wasTopEdgeDownSwipe() || mono::navBarTapped(gpio, renderer, mono::NavSlot::ControlCenter);
+}
 
 #if FREEINK_CAP_TOUCH
 bool MappedInputManager::wasPowerConfirmClick() const {

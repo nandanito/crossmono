@@ -172,3 +172,23 @@ Footnotes still cannot be *chosen* by touch in 0.3.0 (`EpubReaderFootnoteSelectA
 - CrossPoint `develop` at `1967e86b`, read on 2026-12-24: `git log 67cd59b8..1967e86b`
 - FreeInk SDK `f588436f`: `gesture-bar.h`, `FreeInkUICore.h:235-267` (edge swipes)
 - The 0.3.0 plan, approved by Nandan on 2026-12-16
+
+## Addendum 2026-12-24: the bar without the reading page
+
+Details from building the bar on all screens but the reading page. The decision stands; these replace the text above
+where they differ.
+
+- **Text selection and the footnote picker have no bar for now.** They draw over the page of the book, which is laid
+  out for the full screen. With a bar, the last line of the text would be hidden, and in the rotated orientations 40 px
+  of every page. They get their bar together with the reading page. Each needs one line (`mono::OverBookPage`).
+- **USB Drive has no control-center slot.** That screen owns the SD card and blocks the control center.
+- **The buttons are outlined, the model name is not,** so that the only label in the bar does not look like a button.
+  A label that is wider than its slot switches the whole bar to the small font.
+- **Hooks in `MappedInputManager.cpp`:** five, and one more for Menu on the reading page. The seams table in
+  [upstream-sync.md](../upstream-sync.md#seams-upstream-files-we-edit) has the current list.
+- **Home on the bar always goes Home.** The Home swipe can mean something else: in the reader's list menu it closes the
+  menu. That stays, but the button does what it says.
+- **JPEG and PNG pictures in the image viewer end above the bar.** A BMP keeps its size and goes under it, because it is
+  dithered before it is scaled: a picture made for this screen would show patterns.
+- **The image viewer draws its picture again after the control center closes.** CrossPoint left the control center on
+  the screen, which the button in the bar makes easy to see. The fix applies to every theme.

@@ -74,3 +74,14 @@ target_link_libraries(MonoPowerReleaseTest PRIVATE
 )
 
 gtest_discover_tests(MonoPowerReleaseTest)
+
+add_executable(MonoNavBarPolicyTest NavBarPolicyTest.cpp)
+
+target_include_directories(MonoNavBarPolicyTest PRIVATE ${REPO_ROOT}/src)
+
+target_link_libraries(MonoNavBarPolicyTest PRIVATE
+  crosspoint_test_common
+  GTest::gtest_main
+)
+
+gtest_discover_tests(MonoNavBarPolicyTest)
