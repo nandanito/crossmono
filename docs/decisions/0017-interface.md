@@ -1,0 +1,174 @@
+# 0017. The navigation bar is the CrossMono theme's hint strip
+
+- Status: Accepted
+- Date: 2026-12-24
+
+Settles the details that [0007](0007-ui.md) left open: the theme, the navigation bar and where grey is used. Also
+settles how the model badge of [0012](0012-boot-model-probe.md) and [0014](0014-cues-and-keys.md) looks. Line
+references are at `main` `793763b7`: CrossPoint base `67cd59b8` (2.1.0), FreeInk SDK `f588436f`.
+
+## Context
+
+[0007](0007-ui.md) chose a 1-bit interface, a theme of our own, a visible navigation bar "based on the SDK's
+`gesture-bar`", and grey only on hero surfaces. Reading the code for 0.3.0 changed two assumptions.
+
+**`gesture-bar` draws a bar, it does not navigate.** `fui::gestureBar`
+(`freeink-sdk/libs/ui/FreeInkUI/include/components/bars/gesture-bar.h:32`) puts three buttons into a rectangle and
+registers their touch areas on the frame it draws in. CrossPoint's themes draw FreeInkUI parts on a frame that drops
+those areas (`src/components/themes/BaseTheme.cpp:430`). So the SDK gives us the pixels, and the taps are our work.
+
+**CrossPoint already has the two parts a bar needs.**
+
+- *A place.* Lists, popups and sub-screens call `GUI.drawButtonHints(...)` with the labels of the four front buttons:
+  58 calls in 35 files. It is a virtual method of the theme. On a touch board every theme returns at once
+  (`BaseTheme.cpp:214`), and `UITheme::getMetrics()` sets the height of the strip to 0
+  (`src/components/UITheme.cpp:80-85`).
+- *A way to make a drawn control tappable.* The header's back arrow records its rectangle when it is drawn
+  (`src/components/HeaderBackTapTarget.h`), and `MappedInputManager` turns a tap there into Back
+  (`src/MappedInputManager.cpp:282`, `:424`).
+
+**Where a user gets stuck today.** The only visible way out is the back arrow on screens with a title. The reading page
+has none: Home is a swipe up from the bottom edge, and the menu is an unmarked tap in the middle of the page
+(`src/activities/reader/ReaderUtils.h:159-171`).
+
+**CrossPoint after 2.1.0.** We read CrossPoint's `develop` at `1967e86b` (36 commits after 2.1.0) before writing this
+record. We do not merge it during 0.3.0. Nothing in it changes a decision below:
+
+| Commit | What it does | For us |
+|---|---|---|
+| `54548008` | Slides along the left and right edge set the light while reading; off by default | A slide must start outside the bottom 14 % (112 px), so never on the bar (40 px). When a slide ends, its contact is dropped, so it cannot tap the bar |
+| `36156d4a` | Links and footnotes in the reader menu can be chosen by touch | Closes one gap in the table of exits below, at the next sync. Its taps go through `wasScreenTapped()`, which will leave out the bar |
+| `68414b15` | The title in the reader's status bar no longer overlaps its neighbours | Only moves the title sideways, inside `drawStatusBar()`. The bar is drawn below it |
+| `1ecda606` | The next page is prepared while the page turn refreshes | Not compiled for the PaperMono. Where it is, the status bar is still drawn fresh for each page, and the bar with it |
+| `9424a2d6` | List screens take their margins from two shared functions | Both read the theme's strip height, which is what the bar uses. Supports the design |
+| `54548008`, `48e75bb2`, `59f98126`, `53d6f895` | Clip selection is no longer a reader screen; the settings list is a table; unused theme fields are gone; strings are dropped per board by `#if` | Rules for our code, under Consequences |
+
+## Options considered
+
+The theme:
+
+1. **Edit CrossPoint's Lyra theme.** Our look would live in files that CrossPoint rewrote twice in 2.1.0.
+2. **A theme from scratch.** Every list, popup and Home layout would be ours to maintain, for a look nobody asked for.
+3. **Our own class, derived from Lyra** (chosen). It is in our files, and it inherits every fix made to Lyra.
+
+The bar:
+
+1. **A FreeInkUI bar on each screen, with the SDK's own touch routing.** An edit in 35 files.
+2. **The strip of every theme.** One line in each of CrossPoint's three `drawButtonHints` methods. The bar would not
+   depend on the theme setting, but CrossPoint's themes would no longer be CrossPoint's.
+3. **The strip of the CrossMono theme** (chosen). No edit in CrossPoint's theme files. A user who prefers CrossPoint's
+   gestures picks one of its themes.
+
+The reading page:
+
+1. **A small menu mark in the status bar.** Costs no space, but it is a second kind of control, and it needs an edit in
+   CrossPoint's `drawStatusBar()`.
+2. **The same bar below the status bar, with a setting to hide it** (chosen).
+
+## Decision
+
+### Theme
+
+- `mono::MonoTheme` in `src/mono/theme/`, derived from `LyraTheme`. Its metrics are a copy of Lyra's with our changes
+  on top, as `Lyra3CoversTheme.h` does, because Lyra's drawing code reads its own constants.
+- In 0.3.0 it is Lyra's layout plus the bar and the badge. Changes to type, spacing or covers come later, one at a time,
+  after a look at the device.
+- It is the default on the PaperMono. A device that updates is switched to it once, because the old choice is saved in
+  its settings and nothing would change otherwise. Someone who then goes back to Lyra stays on Lyra.
+
+### Navigation bar
+
+- A strip of 40 px at the bottom, in Portrait. That is Lyra's own strip height, so every layout is one that CrossPoint
+  already ships on 480 x 800 boards with keys.
+- Three slots:
+
+  | Screen | Left | Centre | Right |
+  |---|---|---|---|
+  | Any screen with a hint strip | The screen's own Back label ("Back", "Cancel"), if it has one | Home | Control center |
+  | A screen whose Back label is already "Home" (file browser at the top folder, Library) | Home | empty | Control center |
+  | Home | "Resume", if there is a book to resume | Model name, as a label | Control center |
+  | Reading page | Home | Menu | Control center |
+
+- Drawn with `gestureBar` if the stack budget allows it, otherwise with three FreeInkUI buttons. In a grey pass the
+  strip is cleared and not drawn, as Lyra does (`src/components/themes/lyra/LyraTheme.cpp:129-137`).
+- Taps are routed like the header's back arrow. The bar records what it drew, together with the number of the screen it
+  belongs to (`ActivityManager::visit()`), so a bar from the previous screen can never be tapped. A tap on the strip is
+  never also a tap on the row or the page above it.
+- The slots follow from what the screen draws. The bar does not ask `isReaderActivity()`: sub-screens of the reader
+  answer it differently, and CrossPoint is changing those answers.
+- The bar only adds tap targets. The edge swipes, the back arrow, the keys and the two-key Home stay as they are. A
+  swipe up that starts on the bar still goes Home. The keys cannot move onto the bar, and do not need to: Up, Down,
+  Back, Confirm and Home all work from them.
+
+### Reading page
+
+- The same bar, below the status bar, for EPUB, TXT and Markdown books. A setting, **Navigation Bar in Reader**, hides
+  it; it is on by default. It takes 40 of 800 px, about a line and a half of text.
+- While the toolbar menu is open the bar is off, because the menu covers it.
+- No bar in the three rotated orientations, and none on XTC pages, which are fixed full-screen images. Neither loses any
+  space.
+
+### Model badge
+
+The centre slot of the bar on Home shows "PaperMono" or "PaperMono-Lite", as a label without a button. The Home button
+has no use there, the place is the same under every Home layout, and `HomeActivity.cpp` needs no edit for it. About
+keeps the longer form with "(detected)" or "(manual)".
+
+### Grey
+
+"Grey only on hero surfaces" is a limit, not a task: the CrossMono interface adds no grey refresh anywhere.
+
+| Surface | 0.3.0 | Why |
+|---|---|---|
+| Lists, settings, popups, header, bar | 1-bit. Lyra's dither patterns stay; they are 1-bit too | Fast, no grey refresh |
+| Cover on Home | 1-bit thumbnail, as now (`lib/Epub/Epub.cpp:1099`) | A grey cover would need a grey refresh on each return to Home |
+| Covers and images in a book, image viewer | Grey, as in CrossPoint | Already there |
+| Sleep screen with a cover or a custom image | Grey, as in CrossPoint | Already there |
+| Boot screen and default sleep screen (our logo) | 1-bit | Line art |
+| About | 1-bit | Text only |
+
+This replaces "book covers, the sleep screen and About" in 0007. A grey cover on Home is a later experiment, after
+measuring its refresh time and ghosting on the device.
+
+### Screens and their exits
+
+| Screen or state without a visible exit in 2.1.0 | In 0.3.0 |
+|---|---|
+| Reading page (EPUB, TXT, Markdown) | Bar: Home and Menu |
+| Bookmarks, chapter list of an XTC book, footnotes, text selection, image viewer, crash report | Bar: Back and Home, with no edit in those screens |
+| Control center | Exception. It opens from the bar and closes with a tap below it, a swipe up or Back. It has no Close button |
+| XTC page | Exception. A tap in the middle opens the chapter list, if the file has chapters; otherwise a swipe or the keys |
+| Rotated reading | Exception. A swipe or the keys |
+| "SD card error" at boot (`src/main.cpp:780`) | Exception. The screen takes no input at all |
+| Busy states: dictionary lookup, installing an update, syncing, connecting to Wi-Fi, USB drive while the computer has the card | No exit, on purpose: they end by themselves, or leaving would do damage |
+
+Footnotes still cannot be *chosen* by touch in 0.3.0 (`EpubReaderFootnoteSelectActivity.cpp`); CrossPoint fixed that in
+`36156d4a`. The control center, the XTC page and the SD card error are reported to CrossPoint.
+
+## Consequences
+
+- **Books are indexed again once.** The height of the page is part of the key of the chapter cache
+  (`lib/Epub/Epub/Section.cpp:241-250`). So each chapter is laid out again on its first visit after the update, and
+  after a change of the theme or the reader setting. The reading position is kept. The release notes say so.
+- **Seams.** The planned rows are in [upstream-sync.md](../upstream-sync.md#seams-upstream-files-we-edit). The largest
+  are five hooks in `MappedInputManager.cpp`, and five lines in `EpubReaderActivity.cpp`, a file of 3,700 lines that
+  CrossPoint changes in every release.
+- **Rules for our code, so that the next sync is small:**
+  - Copy Lyra's metrics as a whole and change single fields. `59f98126` removes five `ThemeMetrics` fields, so a full
+    list of fields would not compile.
+  - Guard with `#if FREEINK_DEVICE_PAPERMONO`, not `#ifdef`: the flag is always defined, as 0 or 1. Since `53d6f895`
+    the string generator reads these conditions too, and leaves out the strings of a disabled block.
+  - The list of theme names moves from `SettingsList.h` to a table in `SettingsList.cpp` (`48e75bb2`).
+- **The risk is the tap routing.** A stale or missing record gives a tap on the wrong screen or a dead bar. The rule for
+  which slot shows what is a pure function with host tests; the routing is tested on the device, screen by screen.
+- **A theme decides about navigation.** With one of CrossPoint's themes there is no bar and no badge. The README and the
+  theme setting's documentation say so.
+- If CrossPoint moves its themes to the SD card, the bar needs a new home. Its branch for that
+  (`feat-sd-theme-system`) has not changed since June 2026.
+
+## Sources
+
+- The files and lines above, at `793763b7`
+- CrossPoint `develop` at `1967e86b`, read on 2026-12-24: `git log 67cd59b8..1967e86b`
+- FreeInk SDK `f588436f`: `gesture-bar.h`, `FreeInkUICore.h:235-267` (edge swipes)
+- The 0.3.0 plan, approved by Nandan on 2026-12-16

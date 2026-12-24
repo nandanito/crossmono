@@ -48,6 +48,17 @@ Open after the 2.1.0 sync:
   - Point `THIRD-PARTY-NOTICES` at CrossPoint's notices and keep only what CrossMono adds
     ([ADR 0011](decisions/0011-community-launch.md), addenda 2026-11-05 and 2026-11-06).
 
+Seen on CrossPoint's `develop` for the next sync (read at `1967e86b`, 2026-12-24; the sync comes right after 0.3.0,
+[ADR 0017](decisions/0017-interface.md)):
+
+- A trial merge into 0.2.2 conflicts in three files, all seams: `.github/workflows/ci.yml`, `src/SettingsList.cpp` (the
+  settings list becomes a constant table, `48e75bb2`) and `src/network/OtaUpdater.cpp` (`ebccd997`, see its row below).
+- `59f98126` removes five fields of `ThemeMetrics`, `9424a2d6` moves the list margins to `UiAppHost`, and `54548008`
+  adds `TouchView` to `MappedInputManager` and removes `isReaderActivity()` from the clip selection. Check our theme and
+  the navigation bar against them.
+- `36156d4a` makes footnotes selectable by touch. Test it with the navigation bar.
+- The SDK pin moves to `564922d1`. `updateDigitalTwoButton()` (the two-key Home) is unchanged there.
+
 Checks for every sync:
 
 - Our SDK pin may be ahead of CrossPoint's release ([ADR 0015](decisions/0015-sdk-pin-ahead-of-a-release.md)).
@@ -149,11 +160,17 @@ seam.
 | `LICENSE` | Our copyright line below upstream's (`4`); upstream's text unchanged, including its paragraph on the GPLv3 image (crosspoint-reader#4064, merged at the 2.1.0 sync) | edited |
 | `.github/ISSUE_TEMPLATE/*`, `.github/PULL_REQUEST_TEMPLATE.md` | Rewritten as CrossMono templates: our links, our labels (`bug`, `enhancement`), the model instead of CrossPoint's device list. At a sync keep ours and read upstream's diff for anything worth copying | edited |
 | `.github/FUNDING.yml` | Emptied (a comment only), so GitHub no longer shows CrossPoint's sponsor link on our repository | edited |
-| `src/activities/home/HomeActivity.cpp` | Model badge on Home. The header's right-hand label was tried and rejected in 0.1.0 ([ADR 0012](decisions/0012-boot-model-probe.md)); moved to 0.3.0 with the theme ([ADR 0014](decisions/0014-cues-and-keys.md)) | planned 0.3.0 |
+| `src/activities/home/HomeActivity.cpp` | Book progress on the cover tile also with our theme, where the code asks for Lyra or Cover Grid (`294`; lines in the planned rows are at the 2.1.0 sync) ([ADR 0017](decisions/0017-interface.md)) | planned 0.3.0 |
 | `src/SettingsList.cpp` | PaperMono builds only, at the 2.0.0 base: the "Model" setting at the end of System (`212-217`), "LED Cues" after it, then "Release Candidates" ([ADR 0016](decisions/0016-patch-releases-and-candidate-channel.md)), and "Sound" in Controls after the haptics block (`137`) ([ADR 0014](decisions/0014-cues-and-keys.md)) | edited |
 | `src/CrossPointSettings.h` | Fields `modelOverride`, then `ledCues` and `sound` (the cues, [ADR 0014](decisions/0014-cues-and-keys.md)), then `releaseCandidates` ([ADR 0016](decisions/0016-patch-releases-and-candidate-channel.md)), after `slideSwitchAction` (`415-416` at the 2.0.0 base) | edited |
 | `lib/I18n/translations/english.yaml` | New keys only, after `STR_MOVE_FINISHED_TO_READ` (`178-181` at the 2.0.0 base): `STR_MODEL`, `STR_MODEL_AUTO`, `STR_MODEL_PAPERMONO`, `STR_MODEL_PAPERMONO_LITE`, then `STR_LED_CUES`, `STR_SOUND`, `STR_SOUND_ALERTS`, `STR_SOUND_ALERTS_AND_KEYS`, `STR_RELEASE_CANDIDATES`. Other languages fall back to English | edited |
-| `src/components/UITheme.cpp` | Register the CrossMono theme | planned 0.3.0 |
+| `src/components/UITheme.cpp` | One include and one `case` for the CrossMono theme (`43-72`); `getMetrics()` keeps the strip height while our theme is active (`80-85`) ([ADR 0017](decisions/0017-interface.md)) | planned 0.3.0 |
+| `src/CrossPointSettings.h` | `CROSSMONO = 5`, last in `UI_THEME` (`210`), and the field `readerNavBar` after `releaseCandidates` ([ADR 0017](decisions/0017-interface.md)) | planned 0.3.0 |
+| `src/SettingsList.h`, `src/SettingsList.cpp`, `lib/I18n/translations/english.yaml` | The theme's name in `homeThemeValues()` (`SettingsList.h:282-287`), the setting Navigation Bar in Reader, and their strings ([ADR 0017](decisions/0017-interface.md)). CrossPoint's `develop` replaces `homeThemeValues()` by a table in `SettingsList.cpp` (`48e75bb2`) | planned 0.3.0 |
+| `src/MappedInputManager.cpp` | The bar's taps ([ADR 0017](decisions/0017-interface.md)): `wasScreenTapped()` leaves the strip out (`282`); the Back (`424`), Menu (`439`), Home (`444`) and control-center (`451`) slots. The test harness `test/test_remote_button_input.py` needs a stub line for it | planned 0.3.0 |
+| `src/activities/util/KeyboardEntryActivity.cpp` | The keyboard ends above the strip on touch boards too (`546-549`, `1019`) ([ADR 0017](decisions/0017-interface.md)) | planned 0.3.0 |
+| `src/activities/reader/EpubReaderActivity.cpp` | The bar on the reading page ([ADR 0017](decisions/0017-interface.md)): its height in the bottom margin (`1797-1808`), the bar drawn after the status bar (`2687`), off while the toolbar menu is open (`2821`, `2904`) | planned 0.3.0 |
+| `src/main.cpp` | The CrossMono theme as the default, and the one-time switch for a device that updates, around `SETTINGS.loadFromFile()` (`800-802`) ([ADR 0017](decisions/0017-interface.md)) | planned 0.3.0 |
 
 Not seams:
 

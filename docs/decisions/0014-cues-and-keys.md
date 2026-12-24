@@ -1,6 +1,6 @@
 # 0014. 0.2.0 uses the SDK's drivers; cues are firmware policy
 
-- Status: Accepted
+- Status: Accepted; the model badge that it moved to 0.3.0 is settled in [0017](0017-interface.md)
 - Date: 2026-11-07
 
 Line references in this record are at `main` `3da343fd`: CrossPoint base `42d58daa` (2.0.0), FreeInk SDK
