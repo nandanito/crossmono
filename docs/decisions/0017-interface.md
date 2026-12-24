@@ -181,8 +181,9 @@ where they differ.
 - **Text selection and the footnote picker have no bar for now.** They draw over the page of the book, which is laid
   out for the full screen. With a bar, the last line of the text would be hidden, and in the rotated orientations 40 px
   of every page. They get their bar together with the reading page. Each needs one line (`mono::OverBookPage`).
-- **No control-center slot on USB Drive and on busy screens.** USB Drive owns the SD card and blocks the control center.
-  A download blocks it too, so a screen whose Back label is "Cancel" shows only Cancel and Home.
+- **No control-center slot on USB Drive and on busy screens.** USB Drive owns the SD card and blocks the control
+  center. Downloads and the file server read touches in a loop of their own, which looks for Back and Home only. So a
+  screen whose Back label is "Cancel" or "Exit" shows only that and Home.
 - **The bar on the panel keeps its taps while its screen is drawn again.** The new bar replaces it as soon as it is
   drawn, like the rows of a list, or it ends with a frame that has none. Otherwise a tap on a visible button could
   reach the page below, for example turn a page.

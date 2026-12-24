@@ -91,8 +91,10 @@ void MonoTheme::drawButtonHints(GfxRenderer& renderer, const char* btn1, const c
   const char* const labels[4] = {btn1, btn2, btn3, btn4};
   const char* back = backLabel(labels);
   const auto backSays = [back](const char* label) { return back != nullptr && strcmp(back, label) == 0; };
-  // Behind "Cancel" is a download or a connection, which blocks the control center or is over soon.
-  const bool controlCenter = !activityManager.requiresExclusiveStorageLoop() && !backSays(tr(STR_CANCEL));
+  // Behind "Cancel" is a download or a connection, behind "Exit" the file server. They read touches in a loop of their
+  // own, which looks for Back and Home only.
+  const bool busy = backSays(tr(STR_CANCEL)) || backSays(tr(STR_EXIT));
+  const bool controlCenter = !busy && !activityManager.requiresExclusiveStorageLoop();
   const NavSlots slots = navSlots({.portrait = portrait,
                                    .home = homeHeader,
                                    .hasBack = back != nullptr,

@@ -33,7 +33,7 @@ struct NavScreen {
   bool home;           // the Home screen
   bool hasBack;        // the screen passed a Back label
   bool backGoesHome;   // and that label is "Home": file browser at the top folder, Library
-  bool controlCenter;  // the control center can open here: not on USB Drive, and not while a screen is busy ("Cancel")
+  bool controlCenter;  // the control center can open here: not on USB Drive, and not while a screen is busy
 };
 
 constexpr NavSlots navSlots(const NavScreen& screen) {
