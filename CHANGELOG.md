@@ -15,6 +15,46 @@ section: the release page does not resolve links relative to the repository.
 - FreeInk SDK: `f588436f`, the commit CrossPoint 2.1.0 pins.
 - Changes in CrossPoint 2.1.0: <https://github.com/crosspoint-reader/crosspoint-reader/releases/tag/2.1.0>
 
+## [0.2.2] - 2026-12-24
+
+0.2.2 is CrossMono on CrossPoint 2.1.0, with two fixes and a new setting, Release Candidates (under Added, Changed
+and Fixed). It is 0.2.2-rc.1 with no firmware change. Devices on 0.2.0, 0.2.1 or a release candidate since 0.2.0-rc.2
+update over Wi-Fi: Settings → System → Check for Updates. Devices on 0.1.0 or 0.2.0-rc.1 cannot update over Wi-Fi:
+install it from the install page (<https://crossmono.github.io>) or with esptool. A USB install erases the Bluetooth
+pairings and the keys of protected books; books, settings and Wi-Fi networks on the SD card stay.
+
+**Tested on the full PaperMono only.** The PaperMono-Lite has not been tested yet. If you have a Lite, please tell
+us how it went in an issue (<https://github.com/nandanito/crossmono/issues/new/choose>).
+
+### Added
+
+- Settings → System → Release Candidates (Off by default): Check for Updates also offers test builds, for people who
+  want to help test, and the final release after them. A test build that does not start can only be repaired with a
+  USB install. Updates never offer an older version, so turning the setting off keeps the test build until the next
+  release ([docs/install.md](https://github.com/nandanito/crossmono/blob/main/docs/install.md#updates)).
+
+### Changed
+
+- CrossMono is now based on CrossPoint 2.1.0 (under Upstream). CrossPoint's own changes are in its release notes.
+- Touch after a wake or restart now relies on the FreeInk SDK's fix; CrossMono's own workaround is removed
+  ([#4](https://github.com/nandanito/crossmono/issues/4)).
+- Check for Updates compares versions in full: a release candidate is older than its release, and candidates are
+  ordered by number. A development build is now offered the release with its own number.
+
+### Fixed
+
+- Check for Updates could rarely restart the device with "Required to lock TCPIP core functionality" right after
+  Wi-Fi connected. CrossPoint 2.1.0 fixes it in the Arduino framework's name lookup.
+- Holding both side keys now also goes Home, and stops the upload, while a file or font is sent to the device over
+  plain HTTP (a script with `curl`, or a font upload from the web page). Before, the device ignored the keys until the
+  upload had finished.
+
+### Upstream
+
+- CrossPoint base: 2.1.0 (`67cd59b8`)
+- FreeInk SDK: `f588436f`, the commit CrossPoint 2.1.0 pins.
+- Changes in CrossPoint 2.1.0: <https://github.com/crosspoint-reader/crosspoint-reader/releases/tag/2.1.0>
+
 ## [0.2.2-rc.1] - 2026-12-22
 
 The release candidate for 0.2.2: CrossMono on CrossPoint 2.1.0, with two fixes and a new setting, Release

@@ -84,9 +84,11 @@ Acceptance criteria:
       ([#25](https://github.com/nandanito/crossmono/issues/25), device-tested 2026-12-07). `0.2.1-rc.1` published
       2026-12-14; its checklist (Power, Network, Navigation, and the update over Wi-Fi to the candidate) passed the
       same day; then `0.2.1`.
-- [ ] `0.2.2`, between milestones ([0016](decisions/0016-patch-releases-and-candidate-channel.md)): the CrossPoint
+- [x] `0.2.2`, between milestones ([0016](decisions/0016-patch-releases-and-candidate-channel.md)): the CrossPoint
       2.1.0 base with its fix for the update-check crash, both side keys cancel an upload over plain HTTP, and the
-      opt-in candidate channel (Settings → System → Release Candidates).
+      opt-in candidate channel (Settings → System → Release Candidates). `0.2.2-rc.1` published 2026-12-22; its
+      checklist (install, both update checks, Navigation, Power, Network) passed on 2026-12-24 after the first site
+      run put it on the channel; then `0.2.2`.
 
 Moved out of 0.2.0 ([0014](decisions/0014-cues-and-keys.md)): the model badge on Home (to 0.3.0), IMU rotation
 (left to CrossPoint) and the RTC timer wake (with the first feature that needs it; CrossPoint PR #3820 is an ESP
@@ -107,7 +109,7 @@ Acceptance criteria:
 - [ ] Every screen can be left by a visible control, not only by a gesture.
 - [ ] Model badge, which also shows the model on Home ([0012](decisions/0012-boot-model-probe.md),
       [0014](decisions/0014-cues-and-keys.md)).
-- [ ] Opt-in "release candidate" update channel: moved to `0.2.2`, so that 0.3.0's own candidates reach the devices
+- [x] Opt-in "release candidate" update channel: shipped in `0.2.2`, so that 0.3.0's own candidates reach the devices
       that opted in ([0016](decisions/0016-patch-releases-and-candidate-channel.md)).
 
 Built on CrossPoint 2.1.0: synced on 2026-12-16 to `67cd59b8`, FreeInk SDK `f588436f`

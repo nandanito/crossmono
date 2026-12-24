@@ -89,7 +89,8 @@ Every screen must be possible to leave.
 - [ ] Calibre Connect: Calibre finds the device and sends a book.
 - [ ] Settings → Reader → Manage Fonts lists the fonts and downloads one. The list and the font come from GitHub,
       like updates.
-- [ ] OTA from the previous release to this one (final releases only; candidates are installed by hand). 0.1.0 and
+- [ ] OTA from the previous release to this one (for a final release; a candidate is installed by hand first, then
+      reaches devices through Release Candidates after the site run). 0.1.0 and
       0.2.0-rc.1 cannot update over Wi-Fi ([ADR 0015](decisions/0015-sdk-pin-ahead-of-a-release.md)): start from a
       later version.
 - [ ] Release Candidates (Settings → System, from 0.2.2): Off, Check for Updates reads GitHub's latest release; On,
