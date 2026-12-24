@@ -17,6 +17,7 @@
 #include "activities/util/ConfirmationActivity.h"
 #include "components/UITheme.h"
 #include "fontIds.h"
+#include "mono/NavBar.h"
 #include "util/BookCacheUtils.h"
 
 namespace {
@@ -28,13 +29,14 @@ constexpr char TRANSPARENT_SLEEP_ROOT_PNG[] = "/sleep-overlay.png";
 constexpr size_t COPY_BUFFER_SIZE = 2048;
 constexpr uint8_t GRAYSCALE_PALETTE[] = {0, 0, 0, 0, 85, 85, 85, 0, 170, 170, 170, 0, 255, 255, 255, 0};
 
-RenderConfig fitImage(const ImageDimensions& dimensions, const GfxRenderer& renderer) {
+// CrossMono: barHeight is the navigation bar's strip, which the picture leaves free.
+RenderConfig fitImage(const ImageDimensions& dimensions, const GfxRenderer& renderer, const int barHeight = 0) {
+  const int maxHeight = renderer.getScreenHeight() - barHeight;
   const float scale = std::min({static_cast<float>(renderer.getScreenWidth()) / dimensions.width,
-                                static_cast<float>(renderer.getScreenHeight()) / dimensions.height, 1.0f});
+                                static_cast<float>(maxHeight) / dimensions.height, 1.0f});
   const int width = std::max(1, std::min(renderer.getScreenWidth(), static_cast<int>(dimensions.width * scale)));
-  const int height = std::max(1, std::min(renderer.getScreenHeight(), static_cast<int>(dimensions.height * scale)));
-  RenderConfig config{(renderer.getScreenWidth() - width) / 2, (renderer.getScreenHeight() - height) / 2, width,
-                      height};
+  const int height = std::max(1, std::min(maxHeight, static_cast<int>(dimensions.height * scale)));
+  RenderConfig config{(renderer.getScreenWidth() - width) / 2, (maxHeight - height) / 2, width, height};
   config.useExactDimensions = true;
   return config;
 }
@@ -116,7 +118,10 @@ bool BmpViewerActivity::renderImage() {
   if (!decoder.getDimensions(filePath, dimensions)) return false;
   if (dimensions.width <= 0 || dimensions.height <= 0) return false;
 
-  const auto config = fitImage(dimensions, renderer);
+  // CrossMono: only our bar has a strip where CrossPoint hides its hints. A BMP keeps its size and goes under the bar:
+  // it is dithered before it is scaled, so a small change of size would show patterns.
+  const int barHeight = BaseTheme::buttonHintsHidden() ? UITheme::getInstance().getMetrics().buttonHintsHeight : 0;
+  const auto config = fitImage(dimensions, renderer, barHeight);
   const bool hasPrevious = siblingImages.size() > 1 && currentImageIndex > 0;
   const bool hasNext = siblingImages.size() > 1 && currentImageIndex != -1 &&
                        currentImageIndex < static_cast<int>(siblingImages.size()) - 1;
@@ -163,6 +168,8 @@ bool BmpViewerActivity::renderImage() {
 
 void BmpViewerActivity::onEnter() {
   Activity::onEnter();
+  drawnVisit = activityManager.visit();
+  mono::clearNavBar();  // CrossMono: the next picture is the same visit, and its error screen may have no bar
 
   if (siblingImages.empty() && !filePath.empty()) {
     loadSiblingImages();
@@ -445,6 +452,12 @@ void BmpViewerActivity::doSetSleepCover() {
 void BmpViewerActivity::loop() {
   // Keep CPU awake/polling so 1st click works
   Activity::loop();
+
+  // CrossMono: back from the control center, which leaves its panel on the image: this screen draws only in onEnter().
+  if (drawnVisit != activityManager.visit()) {
+    onEnter();
+    return;
+  }
 
   auto openSibling = [this](const int delta) {
     if (currentImageIndex < 0) {

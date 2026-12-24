@@ -8,6 +8,7 @@
 #include <vector>
 
 #include "activities/Activity.h"
+#include "mono/NavBar.h"
 
 // Footnote reference selection overlaid on the current reader page. Each
 // reference gets a dotted background and outline without redrawing its text.
@@ -54,4 +55,5 @@ class EpubReaderFootnoteSelectActivity final : public Activity {
   int snapshotIdx = -1;
 
   unsigned long lastHorizontalMoveTime = 0;
+  mono::OverBookPage overBookPage;  // CrossMono: no navigation bar over the page (mono/NavBar.h)
 };

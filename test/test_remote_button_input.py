@@ -54,6 +54,8 @@ harness = r"""
 #include "MappedInputManager.h"
 #include "mono/KeyChord.h"
 void mono::updateHomeChord(const HalGPIO&, bool) {}  // CrossMono: the two-key Home chord is not exercised here
+#include "mono/NavBar.h"
+bool mono::navBarTapped(const HalGPIO&, const GfxRenderer&, NavSlot) { return false; }  // CrossMono: nor is the bar
 class GfxRenderer {};
 namespace BoardConfig {
   enum class InputStyle { DigitalButtons, DigitalConfirmPowerHold };
@@ -88,6 +90,7 @@ bool MappedInputManager::mapButton(Button b, bool (HalGPIO::*fn)(uint8_t) const)
 }
 bool MappedInputManager::wasBottomEdgeUpSwipe() const { return false; }
 bool MappedInputManager::wasBackGesture() const { return false; }
+void MappedInputManager::rememberTouchHeldTime() const {}  // CrossMono: called for the bar's Back
 MappedInputManager::SwipeDir MappedInputManager::wasSwipe(int*, int*) const { return SwipeDir::None; }
 """ + "\n".join(methods) + r"""
 int main() {

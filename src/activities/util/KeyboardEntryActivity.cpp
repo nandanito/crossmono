@@ -544,8 +544,9 @@ fui::Rect KeyboardEntryActivity::keyboardRect() const {
   const int height = keyboardKeysHeight(metrics, rows, hasTouch);
   const int hintGap = hasTouch ? metrics.verticalSpacing - metrics.keyboardVerticalOffset : BUTTON_KEYBOARD_HINT_GAP;
   const int y = pageHeight - metrics.buttonHintsHeight - height - hintGap;
+  // CrossMono: also on touch boards the keyboard ends above the hint strip, where the navigation bar is.
   return fui::Rect{static_cast<int16_t>(content.x), static_cast<int16_t>(y), static_cast<int16_t>(content.width),
-                   static_cast<int16_t>(hasTouch ? pageHeight - y : height)};
+                   static_cast<int16_t>(hasTouch ? pageHeight - metrics.buttonHintsHeight - y : height)};
 }
 
 void KeyboardEntryActivity::loop() {
@@ -1015,8 +1016,7 @@ void KeyboardEntryActivity::render(RenderLock&&) {
   if (urlPanel) props.uniformKeyWidth = false;  // Shortcut rows stretch independently.
   if (!mappedInput.hasTouch()) props.background = fui::Paint::none();
   frame.target().fill(kbRect, props.background);
-  const int bottomEdge =
-      mappedInput.hasTouch() ? renderer.getScreenHeight() : renderer.getScreenHeight() - metrics.buttonHintsHeight;
+  const int bottomEdge = renderer.getScreenHeight() - metrics.buttonHintsHeight;  // CrossMono: also on touch boards
   props.bottomHitOverflow = static_cast<int16_t>(std::max(0, bottomEdge - keysRect.bottom()));
   fui::keyboard(frame, keysRect, props);
   interactions.publish();

@@ -25,6 +25,7 @@
 #include "home/FileBrowserActivity.h"
 #include "home/HomeActivity.h"
 #include "library/LibraryListActivity.h"
+#include "mono/NavBar.h"
 #include "network/CrossPointWebServerActivity.h"
 #include "network/UsbDriveActivity.h"
 #include "plugins/PluginCatalogActivity.h"
@@ -90,6 +91,7 @@ void ActivityManager::renderTaskLoop() {
       display.setInverted(SETTINGS.screenInverted != 0);
       const uint32_t renderingVisit = screenVisit;
       currentActivity->render(std::move(lock));
+      mono::finishNavBarFrame();  // CrossMono: a frame without a navigation bar ends the old one (mono/NavBar.h)
       paintedVisit.store(renderingVisit, std::memory_order_release);
     }
     // Notify any task blocked in requestUpdateAndWait() that the render is done.
@@ -131,7 +133,8 @@ void ActivityManager::loop() {
   // Radio shutdown can defer a screen change after the outgoing activity has released its resources.
   if (currentActivity && pendingAction == PendingAction::None) {
     if (!currentActivity->isHomeActivity() && mappedInput.wasHomeGesture()) {
-      if (currentActivity->handleHomeGesture()) {
+      // CrossMono: the navigation bar's Home goes Home; only the gesture may mean "close" (mono/NavBar.h).
+      if (!mono::navBarTapped(gpio, renderer, mono::NavSlot::Home) && currentActivity->handleHomeGesture()) {
         return;
       }
       goHome();

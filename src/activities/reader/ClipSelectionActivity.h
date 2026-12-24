@@ -13,6 +13,7 @@
 #include "activities/Activity.h"
 #include "components/OptionPopup.h"
 #include "components/themes/BaseTheme.h"
+#include "mono/NavBar.h"
 #include "util/WordSelectionInput.h"
 
 class ClipSelectionActivity final : public Activity {
@@ -131,4 +132,5 @@ class ClipSelectionActivity final : public Activity {
   int lastRenderedPageOffset = -1;
   int lastRenderedTextOffset = 0;
   int lastRenderedTextXOffset = 0;
+  mono::OverBookPage overBookPage;  // CrossMono: no navigation bar over the page (mono/NavBar.h)
 };

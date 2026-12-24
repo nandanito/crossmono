@@ -11,11 +11,16 @@ section: the release page does not resolve links relative to the repository.
 
 ### Added
 
-- Settings → Display → UI Theme → CrossMono: CrossMono's own theme. For now it looks like Lyra, and Lyra is still the
-  default.
+- Settings → Display → UI Theme → CrossMono: CrossMono's own theme. It looks like Lyra and adds a navigation bar. Lyra is
+  still the default.
+- A navigation bar at the bottom of the screen, with the CrossMono theme: the screen's own Back button (Back, Cancel,
+  Exit, or Resume on Home), Home, and the control center. On Home, the middle shows which model the device is,
+  PaperMono or PaperMono-Lite, in place of the Home button. The bar is on lists, settings, popups and sub-screens in
+  the upright orientation, not yet on the page of a book. Swipes, the back arrow and the keys work as before.
 
 ### Fixed
 
+- The control center stayed on the screen after it was closed over a picture in the image viewer.
 - With Settings → Controls → Power button → Short click set to Confirm (and Double click left at Ignore), a click while
   the progress bar of a download was moving (OPDS Browser, Plugins, Manage Fonts) could act on the screen that came
   after it, for example start the download again. Such a click now does nothing. With Short click set to Ignore or

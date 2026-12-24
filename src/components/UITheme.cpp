@@ -91,7 +91,11 @@ const ThemeMetrics& UITheme::getMetrics() const {
   // hasTouch() (inside buttonHintsHidden()) can flip once touch init completes after
   // static construction, so the cached copy is refreshed when the flag differs
   // instead of copying the struct per call.
-  const bool hintsHidden = BaseTheme::buttonHintsHidden();
+  bool hintsHidden = BaseTheme::buttonHintsHidden();
+#if FREEINK_DEVICE_PAPERMONO
+  // CrossMono: our theme draws its navigation bar in the strip, also on a touch board (mono/NavBar.h).
+  hintsHidden = hintsHidden && (currentMetrics != &mono::MonoMetrics::values || !mono::navBarHasStrip());
+#endif
   if (!metricsValid || hintsHidden != metricsForHiddenHints) {
     adjustedMetrics = *currentMetrics;
     if (hintsHidden) {

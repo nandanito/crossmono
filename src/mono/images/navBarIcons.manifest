@@ -1,0 +1,6 @@
+# Manifest for src/mono/images/navBarIcons.h, the icons of the navigation bar (ADR 0017). Regenerate with:
+#   python3 freeink-sdk/libs/assets/Icons/tools/gen_icons.py --manifest src/mono/images/navBarIcons.manifest \
+#     --svgdir freeink-sdk/libs/assets/Icons/lucide/icons --sizes 24 --out src/mono/images/navBarIcons.h
+# (needs Pillow and rsvg-convert), then run bin/clang-format-fix.
+# Stock Lucide icons only; licence: freeink-sdk/libs/assets/Icons/lucide/LICENSE.
+sliders-horizontal = sliders-horizontal
