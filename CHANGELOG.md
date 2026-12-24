@@ -9,6 +9,11 @@ section: the release page does not resolve links relative to the repository.
 
 ## [Unreleased]
 
+### Added
+
+- Settings → Display → UI Theme → CrossMono: CrossMono's own theme. For now it looks like Lyra, and Lyra is still the
+  default.
+
 ### Fixed
 
 - With Settings → Controls → Power button → Short click set to Confirm (and Double click left at Ignore), a click while
