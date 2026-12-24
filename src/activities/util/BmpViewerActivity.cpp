@@ -163,6 +163,7 @@ bool BmpViewerActivity::renderImage() {
 
 void BmpViewerActivity::onEnter() {
   Activity::onEnter();
+  drawnVisit = activityManager.visit();
 
   if (siblingImages.empty() && !filePath.empty()) {
     loadSiblingImages();
@@ -445,6 +446,12 @@ void BmpViewerActivity::doSetSleepCover() {
 void BmpViewerActivity::loop() {
   // Keep CPU awake/polling so 1st click works
   Activity::loop();
+
+  // CrossMono: back from the control center, which leaves its panel on the image: this screen draws only in onEnter().
+  if (drawnVisit != activityManager.visit()) {
+    onEnter();
+    return;
+  }
 
   auto openSibling = [this](const int delta) {
     if (currentImageIndex < 0) {

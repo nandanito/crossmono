@@ -24,4 +24,5 @@ class BmpViewerActivity final : public Activity {
   std::string filePath;
   std::vector<std::string> siblingImages;
   int currentImageIndex = -1;
+  uint32_t drawnVisit = 0;  // CrossMono: ActivityManager::visit() when the image was drawn
 };
