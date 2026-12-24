@@ -18,6 +18,7 @@
 #include "components/themes/lyra/Lyra3CoversTheme.h"
 #include "components/themes/lyra/LyraTheme.h"
 #include "components/themes/roundedraff/RoundedRaffTheme.h"
+#include "mono/theme/MonoTheme.h"
 
 UITheme UITheme::instance;
 
@@ -69,6 +70,19 @@ void UITheme::setTheme(CrossPointSettings::UI_THEME type) {
       currentTheme = std::make_unique<Lyra3CoversTheme>();
       currentMetrics = &Lyra3CoversMetrics::values;
       break;
+#if FREEINK_DEVICE_PAPERMONO
+    case CrossPointSettings::UI_THEME::CROSSMONO: {
+      auto theme = makeUniqueNoThrow<mono::MonoTheme>();
+      if (!theme) {
+        LOG_ERR("UI", "OOM: CrossMono theme");
+        return;
+      }
+      currentTheme = std::move(theme);
+      currentMetrics = &mono::MonoMetrics::values;
+      LOG_DBG("UI", "Using CrossMono theme");
+      break;
+    }
+#endif
   }
   metricsValid = false;
 }

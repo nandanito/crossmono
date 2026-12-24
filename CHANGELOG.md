@@ -9,6 +9,11 @@ section: the release page does not resolve links relative to the repository.
 
 ## [Unreleased]
 
+### Added
+
+- Settings → Display → UI Theme → CrossMono: CrossMono's own theme. For now it looks like Lyra, and Lyra is still the
+  default.
+
 ### Upstream
 
 - CrossPoint base: 2.1.0 (`67cd59b8`)
