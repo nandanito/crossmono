@@ -33,7 +33,7 @@ struct NavScreen {
   bool home;           // the Home screen
   bool hasBack;        // the screen passed a Back label
   bool backGoesHome;   // and that label is "Home": file browser at the top folder, Library
-  bool controlCenter;  // the control center can open here: everywhere but on USB Drive
+  bool controlCenter;  // the control center can open here: not on USB Drive, and not while a screen is busy ("Cancel")
 };
 
 constexpr NavSlots navSlots(const NavScreen& screen) {
@@ -72,15 +72,20 @@ constexpr NavSlot navSlotAt(const NavSlots& slots, const int x, const int y, con
 // The drawn bar in one word, so that the render task can write it and the loop task can read it without a lock: the
 // slots, and the number of the screen they belong to (ActivityManager::visit()). A bar that was drawn for another
 // screen gives no slots. 0 is "no bar".
+//
+// The mark says that the screen is being drawn again. The old bar is still on the panel then, so its slots stay valid
+// until the new bar replaces them, or until the frame is finished without one.
+constexpr uint32_t NAV_BAR_REDRAWING = 1u << 11;
+constexpr uint32_t NAV_BAR_SLOTS = NAV_BAR_REDRAWING - 1;
 constexpr uint32_t packNavBar(const NavSlots& slots, const uint32_t visit) {
   if (slots.empty()) return 0;
   return visit << 12 | static_cast<uint32_t>(slots.right) << 8 | static_cast<uint32_t>(slots.centre) << 4 |
          static_cast<uint32_t>(slots.left);
 }
 constexpr NavSlots unpackNavBar(const uint32_t packed, const uint32_t visit) {
-  if ((packed & 0xFFF) == 0 || packed >> 12 != (visit & 0xFFFFF)) return {};
+  if ((packed & NAV_BAR_SLOTS) == 0 || packed >> 12 != (visit & 0xFFFFF)) return {};
   return {static_cast<NavSlot>(packed & 0xF), static_cast<NavSlot>(packed >> 4 & 0xF),
-          static_cast<NavSlot>(packed >> 8 & 0xF)};
+          static_cast<NavSlot>(packed >> 8 & 0x7)};
 }
 
 }  // namespace mono

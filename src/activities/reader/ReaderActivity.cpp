@@ -263,7 +263,7 @@ void ReaderActivity::loop() {
 
 void ReaderActivity::render(RenderLock&&) {
   // CrossMono: a page has no bar; the end-of-book menu and the error screens below draw their own (mono/NavBar.h).
-  mono::clearNavBar();
+  mono::beginNavBarFrame();
   if (isAtEndOfBook()) {
     if (!endOfBookOptions) {
       endOfBookOptions = makeUniqueNoThrow<EndOfBookOptions>(renderer);

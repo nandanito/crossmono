@@ -91,6 +91,7 @@ void ActivityManager::renderTaskLoop() {
       display.setInverted(SETTINGS.screenInverted != 0);
       const uint32_t renderingVisit = screenVisit;
       currentActivity->render(std::move(lock));
+      mono::finishNavBarFrame();  // CrossMono: a frame without a navigation bar ends the old one (mono/NavBar.h)
       paintedVisit.store(renderingVisit, std::memory_order_release);
     }
     // Notify any task blocked in requestUpdateAndWait() that the render is done.

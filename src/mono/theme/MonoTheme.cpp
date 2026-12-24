@@ -67,7 +67,7 @@ MonoTheme::~MonoTheme() { clearNavBar(); }
 void MonoTheme::drawHeader(const GfxRenderer& renderer, const Rect rect, const char* title, const char* subtitle,
                            const bool backButton) const {
   // A new frame of the screen. If it has a bar, drawButtonHints() follows; some states of a screen have none.
-  clearNavBar();
+  beginNavBarFrame();
   // Only Home and the crash report have a header without a back button, and the crash report has a title.
   homeHeader = !backButton && title == nullptr;
   LyraTheme::drawHeader(renderer, rect, title, subtitle, backButton);
@@ -90,11 +90,14 @@ void MonoTheme::drawButtonHints(GfxRenderer& renderer, const char* btn1, const c
 
   const char* const labels[4] = {btn1, btn2, btn3, btn4};
   const char* back = backLabel(labels);
+  const auto backSays = [back](const char* label) { return back != nullptr && strcmp(back, label) == 0; };
+  // Behind "Cancel" is a download or a connection, which blocks the control center or is over soon.
+  const bool controlCenter = !activityManager.requiresExclusiveStorageLoop() && !backSays(tr(STR_CANCEL));
   const NavSlots slots = navSlots({.portrait = portrait,
                                    .home = homeHeader,
                                    .hasBack = back != nullptr,
-                                   .backGoesHome = back != nullptr && strcmp(back, tr(STR_HOME)) == 0,
-                                   .controlCenter = !activityManager.requiresExclusiveStorageLoop()});
+                                   .backGoesHome = backSays(tr(STR_HOME)),
+                                   .controlCenter = controlCenter});
   homeHeader = false;
   setNavBar(slots);
   if (slots.empty()) return;

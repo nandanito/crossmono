@@ -29,6 +29,14 @@ void setNavBar(const NavSlots& slots) {
   drawnBar.store(packNavBar(slots, activityManager.visit()), std::memory_order_relaxed);
 }
 
+void beginNavBarFrame() { drawnBar.fetch_or(NAV_BAR_REDRAWING, std::memory_order_relaxed); }
+
+void finishNavBarFrame() {
+  uint32_t bar = drawnBar.load(std::memory_order_relaxed);
+  // Only the marked bar: the loop task may have recorded the next screen's in the meantime.
+  if (bar & NAV_BAR_REDRAWING) drawnBar.compare_exchange_strong(bar, 0, std::memory_order_relaxed);
+}
+
 void clearNavBar() { drawnBar.store(0, std::memory_order_relaxed); }
 
 OverBookPage::OverBookPage() { overBookPages.fetch_add(1, std::memory_order_relaxed); }
@@ -56,6 +64,8 @@ bool navBarTapped(const HalGPIO& gpio, const GfxRenderer& renderer, const NavSlo
 #else
 
 void setNavBar(const NavSlots&) {}
+void beginNavBarFrame() {}
+void finishNavBarFrame() {}
 void clearNavBar() {}
 OverBookPage::OverBookPage() {}
 OverBookPage::~OverBookPage() {}

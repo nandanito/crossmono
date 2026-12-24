@@ -57,7 +57,7 @@ TEST(NavBarSlots, RotatedScreenHasNoBar) {
   }
 }
 
-TEST(NavBarSlots, UsbDriveHasNoControlCenter) {
+TEST(NavBarSlots, UsbDriveAndBusyScreensHaveNoControlCenter) {
   constexpr NavSlots slots =
       mono::navSlots({.portrait = true, .home = false, .hasBack = true, .backGoesHome = false, .controlCenter = false});
   EXPECT_EQ(slots, (NavSlots{NavSlot::Back, NavSlot::Home, NavSlot::Empty}));
@@ -139,6 +139,23 @@ TEST(NavBarRecord, NoBarIsZeroAndMatchesNoScreen) {
   EXPECT_EQ(mono::packNavBar({}, 7), 0u);
   EXPECT_TRUE(mono::unpackNavBar(0, 0).empty());
   EXPECT_TRUE(mono::unpackNavBar(0, 7).empty());
+}
+
+TEST(NavBarRecord, StaysValidWhileItsScreenIsDrawnAgain) {
+  const uint32_t packed = mono::packNavBar(ALL, 7);
+  EXPECT_EQ(packed & mono::NAV_BAR_REDRAWING, 0u);
+  EXPECT_EQ(mono::unpackNavBar(packed | mono::NAV_BAR_REDRAWING, 7), ALL);
+  EXPECT_TRUE(mono::unpackNavBar(packed | mono::NAV_BAR_REDRAWING, 8).empty());
+  // A mark without a bar is still no bar.
+  EXPECT_TRUE(mono::unpackNavBar(mono::NAV_BAR_REDRAWING, 0).empty());
+}
+
+TEST(NavBarRecord, EverySlotLeavesTheMarkFree) {
+  for (const NavSlot slot : {NavSlot::Back, NavSlot::Home, NavSlot::Model, NavSlot::ControlCenter}) {
+    const NavSlots slots{slot, slot, slot};
+    EXPECT_EQ(mono::packNavBar(slots, 7) & mono::NAV_BAR_REDRAWING, 0u);
+    EXPECT_EQ(mono::unpackNavBar(mono::packNavBar(slots, 7), 7), slots);
+  }
 }
 
 TEST(NavBarRecord, SurvivesALargeVisitNumber) {

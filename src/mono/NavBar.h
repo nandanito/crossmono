@@ -14,7 +14,12 @@ namespace mono {
 // screen is drawn: by the render task under RenderLock, or by the loop task from an activity's onEnter().
 void setNavBar(const NavSlots& slots);
 
-// A screen, or a state of it, that draws no bar.
+// The screen in front is drawn again from here on, perhaps without a bar. The old bar keeps its taps until the new one
+// is recorded, or until finishNavBarFrame(), which the render task calls when the frame is on the panel.
+void beginNavBarFrame();
+void finishNavBarFrame();
+
+// There is no bar any more, at once.
 void clearNavBar();
 
 // A member of the screens that draw on top of a book's page: text selection and the footnote picker. The page is laid
