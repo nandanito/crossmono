@@ -26,9 +26,8 @@ constexpr int BUTTON_KEYBOARD_HINT_GAP = 4;
 
 int keyboardGap(const ThemeMetrics& metrics) { return std::max(metrics.keyboardKeySpacing, KEYBOARD_MIN_GAP); }
 
-int keyboardKeysHeight(const ThemeMetrics& metrics, const int rows, const bool hasTouch) {
-  const int keyHeight = hasTouch ? metrics.keyboardKeyHeight : BUTTON_KEY_HEIGHT;
-  return rows * keyHeight + (rows > 1 ? (rows - 1) * keyboardGap(metrics) : 0) + KEYBOARD_PANEL_PADDING * 2;
+int keyboardHintGap(const ThemeMetrics& metrics, const bool hasTouch) {
+  return hasTouch ? metrics.verticalSpacing - metrics.keyboardVerticalOffset : BUTTON_KEYBOARD_HINT_GAP;
 }
 
 // ---------------------------------------------------------------------------
@@ -463,8 +462,7 @@ bool KeyboardEntryActivity::cursorPositionFromPoint(const int x, const int y, si
   const Rect content = UITheme::getContentArea(renderer);
 
   const int lineHeight = renderer.getLineHeight(UI_12_FONT_ID);
-  const int inputStartY = metrics.topPadding + metrics.headerHeight + metrics.verticalSpacing +
-                          metrics.verticalSpacing * 4 + metrics.keyboardVerticalOffset;
+  const int inputStartY = inputTop();
 
   int availableWidth = content.width;
   if (gpio.deviceIsX3()) {
@@ -535,15 +533,34 @@ bool KeyboardEntryActivity::cursorPositionFromPoint(const int x, const int y, si
   }
 }
 
+// CrossMono: a touch screen in landscape is too low for the wide gap above the entry; the keys need that room.
+int KeyboardEntryActivity::inputTop() const {
+  const auto& metrics = UITheme::getInstance().getMetrics();
+  const int top = metrics.topPadding + metrics.headerHeight + metrics.verticalSpacing;
+  if (mappedInput.hasTouch() && renderer.getScreenHeight() < renderer.getScreenWidth()) return top;
+  return top + metrics.verticalSpacing * 4 + metrics.keyboardVerticalOffset;
+}
+
+int KeyboardEntryActivity::keysHeight() const {
+  const auto& metrics = UITheme::getInstance().getMetrics();
+  const int rows = currentLayout().rowCount;
+  const int spacing = (rows > 1 ? (rows - 1) * keyboardGap(metrics) : 0) + KEYBOARD_PANEL_PADDING * 2;
+  if (!mappedInput.hasTouch()) return rows * BUTTON_KEY_HEIGHT + spacing;
+  // CrossMono: keys that would cover the entry (two lines and the line below them) shrink, down to BUTTON_KEY_HEIGHT.
+  const int inputBottom = inputTop() + 2 * renderer.getLineHeight(UI_12_FONT_ID) + metrics.verticalSpacing + 4;
+  const int room =
+      renderer.getScreenHeight() - metrics.buttonHintsHeight - keyboardHintGap(metrics, true) - inputBottom;
+  const int fitting = std::max(BUTTON_KEY_HEIGHT, (room - spacing) / rows);
+  return rows * std::min(metrics.keyboardKeyHeight, fitting) + spacing;
+}
+
 fui::Rect KeyboardEntryActivity::keyboardRect() const {
   const auto& metrics = UITheme::getInstance().getMetrics();
   const Rect content = UITheme::getContentArea(renderer);  // clear the bezel on rounded panels
   const int pageHeight = renderer.getScreenHeight();
-  const int rows = currentLayout().rowCount;
   const bool hasTouch = mappedInput.hasTouch();
-  const int height = keyboardKeysHeight(metrics, rows, hasTouch);
-  const int hintGap = hasTouch ? metrics.verticalSpacing - metrics.keyboardVerticalOffset : BUTTON_KEYBOARD_HINT_GAP;
-  const int y = pageHeight - metrics.buttonHintsHeight - height - hintGap;
+  const int height = keysHeight();
+  const int y = pageHeight - metrics.buttonHintsHeight - height - keyboardHintGap(metrics, hasTouch);
   // CrossMono: also on touch boards the keyboard ends above the hint strip, where the navigation bar is.
   return fui::Rect{static_cast<int16_t>(content.x), static_cast<int16_t>(y), static_cast<int16_t>(content.width),
                    static_cast<int16_t>(hasTouch ? pageHeight - metrics.buttonHintsHeight - y : height)};
@@ -757,8 +774,7 @@ void KeyboardEntryActivity::render(RenderLock&&) {
   GUI.drawHeader(renderer, Rect{0, metrics.topPadding, pageWidth, metrics.headerHeight}, title.c_str());
 
   const int lineHeight = renderer.getLineHeight(UI_12_FONT_ID);
-  const int inputStartY = metrics.topPadding + metrics.headerHeight + metrics.verticalSpacing +
-                          metrics.verticalSpacing * 4 + metrics.keyboardVerticalOffset;
+  const int inputStartY = inputTop();
   int inputHeight = 0;
 
   std::string displayText = displayTextForCurrentState();
@@ -928,9 +944,9 @@ void KeyboardEntryActivity::render(RenderLock&&) {
   }
 
   const fui::Rect kbRect = keyboardRect();
-  const int keysHeight = keyboardKeysHeight(metrics, currentLayout().rowCount, mappedInput.hasTouch());
-  const fui::Rect keysRect{kbRect.x, static_cast<int16_t>(kbRect.y + (kbRect.height - keysHeight) / 2), kbRect.width,
-                           static_cast<int16_t>(keysHeight)};
+  const int keysH = keysHeight();
+  const fui::Rect keysRect{kbRect.x, static_cast<int16_t>(kbRect.y + (kbRect.height - keysH) / 2), kbRect.width,
+                           static_cast<int16_t>(keysH)};
 
   const int tipsLh = renderer.getLineHeight(SMALL_FONT_ID);
   const int underlineBottom = inputStartY + inputHeight + lineHeight + metrics.verticalSpacing + 4;

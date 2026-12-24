@@ -182,7 +182,8 @@ where they differ.
   out for the full screen. With a bar, the last line of the text would be hidden, and in the rotated orientations 40 px
   of every page. They get their bar together with the reading page. Each needs one line (`mono::OverBookPage`).
 - **Rotated screens reserve no strip.** They have no bar, and the space is needed: in landscape the screen is 480 px
-  high, and with 40 px less the symbols keyboard would cover the text field.
+  high, and with 40 px less the symbols keyboard would cover the text field. (Since the landscape keyboard fix of the same
+  day its keys would shrink instead. Rotated screens still reserve no strip: they have no bar.)
 - **No control-center slot on USB Drive and on busy screens.** USB Drive owns the SD card and blocks the control
   center. Downloads and the file server read touches in a loop of their own, which looks for Back and Home only. So a
   screen whose Back label is "Cancel" or "Exit" shows only that and Home.
