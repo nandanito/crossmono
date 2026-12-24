@@ -94,7 +94,7 @@ const ThemeMetrics& UITheme::getMetrics() const {
   bool hintsHidden = BaseTheme::buttonHintsHidden();
 #if FREEINK_DEVICE_PAPERMONO
   // CrossMono: our theme draws its navigation bar in the strip, also on a touch board (mono/NavBar.h).
-  hintsHidden = hintsHidden && (currentMetrics != &mono::MonoMetrics::values || mono::overBookPage());
+  hintsHidden = hintsHidden && (currentMetrics != &mono::MonoMetrics::values || !mono::navBarHasStrip());
 #endif
   if (!metricsValid || hintsHidden != metricsForHiddenHints) {
     adjustedMetrics = *currentMetrics;

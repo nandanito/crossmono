@@ -9,6 +9,8 @@
 #include <atomic>
 
 #include "activities/ActivityManager.h"
+
+extern GfxRenderer renderer;  // main.cpp
 #endif
 
 namespace mono {
@@ -43,6 +45,8 @@ OverBookPage::OverBookPage() { overBookPages.fetch_add(1, std::memory_order_rela
 OverBookPage::~OverBookPage() { overBookPages.fetch_sub(1, std::memory_order_relaxed); }
 bool overBookPage() { return overBookPages.load(std::memory_order_relaxed) != 0; }
 
+bool navBarHasStrip() { return !overBookPage() && ::renderer.getOrientation() == GfxRenderer::Orientation::Portrait; }
+
 bool navBarCovers(const GfxRenderer& renderer, const float nx, const float ny) {
   if (slotsOnScreen(renderer).empty()) return false;
   int x = 0;
@@ -70,6 +74,7 @@ void clearNavBar() {}
 OverBookPage::OverBookPage() {}
 OverBookPage::~OverBookPage() {}
 bool overBookPage() { return false; }
+bool navBarHasStrip() { return false; }
 bool navBarCovers(const GfxRenderer&, float, float) { return false; }
 bool navBarTapped(const HalGPIO&, const GfxRenderer&, NavSlot) { return false; }
 

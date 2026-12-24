@@ -34,6 +34,10 @@ class OverBookPage {
 };
 bool overBookPage();
 
+// True when screens leave the strip free for the bar: in Portrait, and not over a book's page. UITheme::getMetrics()
+// asks.
+bool navBarHasStrip();
+
 // True when a touch, in HalGPIO's normalized coordinates, is on the bar that is on the screen now. It then belongs to
 // the bar and not to the row or the page above it, also where a slot is empty.
 bool navBarCovers(const GfxRenderer& renderer, float nx, float ny);
