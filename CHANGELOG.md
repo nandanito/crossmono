@@ -21,6 +21,8 @@ section: the release page does not resolve links relative to the repository.
 ### Fixed
 
 - The control center stayed on the screen after it was closed over a picture in the image viewer.
+- With a book turned to landscape, the letter keyboard covered the text field, for example when renaming a bookmark.
+- On the keyboard, a tap on the second line of a longer text could put the cursor in the first line.
 - With Settings → Controls → Power button → Short click set to Confirm (and Double click left at Ignore), a click while
   the progress bar of a download was moving (OPDS Browser, Plugins, Manage Fonts) could act on the screen that came
   after it, for example start the download again. Such a click now does nothing. With Short click set to Ignore or

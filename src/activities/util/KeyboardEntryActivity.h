@@ -136,6 +136,8 @@ class KeyboardEntryActivity : public Activity {
   static size_t utf8Prev(const std::string& s, size_t pos);
   static size_t utf8Next(const std::string& s, size_t pos);
 
+  int inputTop() const;
+  int keysHeight() const;
   freeink::ui::Rect keyboardRect() const;
 
   static constexpr uint16_t LONG_PRESS_MS = 500;
