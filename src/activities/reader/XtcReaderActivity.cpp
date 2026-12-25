@@ -15,6 +15,7 @@
 #include "XtcReaderChapterSelectionActivity.h"
 #include "components/UITheme.h"
 #include "fontIds.h"
+#include "mono/CleanRefresh.h"
 
 bool XtcReaderActivity::loadBook() {
   auto loadedXtc = makeUniqueNoThrow<Xtc>(bookPath, "/.crosspoint");
@@ -66,6 +67,7 @@ void XtcReaderActivity::renderBook() {
     return;
   }
 
+  mono::beginPageFrame(renderer);  // CrossMono: every Nth page is a clean refresh (mono/CleanRefresh.h)
   renderPage();
   saveProgress();
 }

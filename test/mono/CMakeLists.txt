@@ -85,3 +85,14 @@ target_link_libraries(MonoNavBarPolicyTest PRIVATE
 )
 
 gtest_discover_tests(MonoNavBarPolicyTest)
+
+add_executable(MonoCleanRefreshTest CleanRefreshTest.cpp)
+
+target_include_directories(MonoCleanRefreshTest PRIVATE ${REPO_ROOT}/src)
+
+target_link_libraries(MonoCleanRefreshTest PRIVATE
+  crosspoint_test_common
+  GTest::gtest_main
+)
+
+gtest_discover_tests(MonoCleanRefreshTest)

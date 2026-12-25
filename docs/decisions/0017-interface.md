@@ -203,3 +203,27 @@ where they differ.
   dithered before it is scaled: a picture made for this screen would show patterns.
 - **The image viewer draws its picture again after the control center closes.** CrossPoint left the control center on
   the screen, which the button in the bar makes easy to see. The fix applies to every theme.
+
+## Addendum 2026-12-25: clean refreshes
+
+Fast refreshes leave traces of older frames. CrossPoint removes them with a half refresh, which the SDK's PaperMono
+driver treats as a fast one, so on this device they stayed until the next restart. A clean refresh flashes, so Nandan
+decided when there is one:
+
+- in a book, at the interval of Settings → Display → Refresh Frequency. It counts the refreshes since the last clean one,
+  so after some time in menus the first one comes earlier;
+- in menus after 15 fast refreshes, when the next screen opens; never while typing or scrolling;
+- when the keyboard closes;
+- on Refresh Screen and the refresh tile.
+
+Never in Refresh Frequency turns the first three off. Everything else stays as it was, also where CrossPoint asks for a
+half refresh: pictures, screenshots, the sleep screen. The rules are in `src/mono/CleanRefresh.h`.
+
+**How.** The driver's full refresh looks free: 380 ms, like a fast one, and no flash. But it drives white pixels to white
+again, and nothing balances that charge. In a test build with one on every new screen, a sleep cover was fine 40 seconds
+into the sleep; at nine minutes its background was grey and showed the shapes of older screens. So a clean refresh uses
+the driver's grey waveform, which drives every pixel both ways with a sum of zero (390 ms). The screen looks like a negative
+for a moment. In one test, a sleep cover after eight of them looked the same to Nandan hours later.
+
+This is not the grey refresh that the table under Grey rules out: it shows no grey. Night mode has no clean refresh,
+because the waveform is not available there.

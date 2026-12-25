@@ -61,6 +61,7 @@
 #include "clippings/ClippingsManager.h"
 #include "components/UITheme.h"
 #include "fontIds.h"
+#include "mono/CleanRefresh.h"
 #include "sync/SyncEngine.h"
 #include "util/BookmarkUtil.h"
 #include "util/ButtonNavigator.h"
@@ -2283,6 +2284,9 @@ void EpubReaderActivity::renderContents(std::unique_ptr<Page> page, const int or
     renderer.displayBuffer(HalDisplay::FAST_REFRESH);
     renderer.clearScreen();
   }
+
+  // CrossMono: every Nth page is a clean refresh (mono/CleanRefresh.h), not its placeholder, nor under an open toolbar.
+  if (overlay == Overlay::None) mono::beginPageFrame(renderer);
 
   [[maybe_unused]] const bool drewClippingHighlights =
       drawClippingHighlights(*page, fontId, orientedMarginTop, orientedMarginLeft);

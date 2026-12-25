@@ -20,6 +20,12 @@ section: the release page does not resolve links relative to the repository.
 
 ### Fixed
 
+- Traces of older screens stayed on the panel, for example of the keyboard. A clean refresh now removes them, when the
+  keyboard closes and now and then when a new screen opens. The screen flashes dark for a moment.
+- Settings → Display → Refresh Frequency had no effect on the PaperMono. In a book, a clean refresh now comes at that
+  interval. Never turns it off, also in menus and after the keyboard.
+- Refresh Screen on a click of the power button did nothing that could be seen. It now cleans the whole panel, like the
+  refresh tile in the control center. In night mode there is no clean refresh.
 - The control center stayed on the screen after it was closed over a picture in the image viewer.
 - With a book turned to landscape, the letter keyboard covered the text field, for example when renaming a bookmark.
 - On the keyboard, a tap on the second line of a longer text could put the cursor in the first line.

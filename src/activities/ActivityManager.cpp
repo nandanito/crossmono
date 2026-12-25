@@ -25,6 +25,7 @@
 #include "home/FileBrowserActivity.h"
 #include "home/HomeActivity.h"
 #include "library/LibraryListActivity.h"
+#include "mono/CleanRefresh.h"
 #include "mono/NavBar.h"
 #include "network/CrossPointWebServerActivity.h"
 #include "network/UsbDriveActivity.h"
@@ -90,6 +91,8 @@ void ActivityManager::renderTaskLoop() {
       // The sleep screen forces normal polarity itself (SleepActivity).
       display.setInverted(SETTINGS.screenInverted != 0);
       const uint32_t renderingVisit = screenVisit;
+      // CrossMono: a new screen may start with a clean refresh (mono/CleanRefresh.h).
+      mono::beginScreenFrame(renderer, renderingVisit != paintedVisit.load(std::memory_order_relaxed));
       currentActivity->render(std::move(lock));
       mono::finishNavBarFrame();  // CrossMono: a frame without a navigation bar ends the old one (mono/NavBar.h)
       paintedVisit.store(renderingVisit, std::memory_order_release);

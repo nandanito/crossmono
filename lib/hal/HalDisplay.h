@@ -61,6 +61,11 @@ class HalDisplay {
 
   void displayBuffer(RefreshMode mode = RefreshMode::FAST_REFRESH, bool turnOffScreen = false);
   void displayWindow(uint16_t x, uint16_t y, uint16_t w, uint16_t h, bool turnOffScreen);
+#if FREEINK_DEVICE_PAPERMONO
+  // CrossMono: fast refreshes leave traces of older frames. FULL_REFRESH removes them and flashes
+  // (mono/CleanRefresh.h).
+  int refreshesSinceClean() const { return fastRefreshes; }
+#endif
   // Non-blocking refresh (shadow-free): starts the panel waveform and returns
   // while the panel refreshes on its own. The framebuffer must stay untouched
   // until waitRefreshComplete(), and the caller must rebuild the differential
@@ -135,6 +140,10 @@ class HalDisplay {
 
  private:
   EInkDisplay einkDisplay;
+#if FREEINK_DEVICE_PAPERMONO
+  uint8_t fastRefreshes = 0;  // stops at 255
+  bool startRefresh(RefreshMode mode, bool turnOffScreen);
+#endif
 };
 
 extern HalDisplay display;
