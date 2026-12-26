@@ -57,6 +57,7 @@
 #include "activities/settings/SdFirmwareUpdateActivity.h"
 #include "components/UITheme.h"
 #include "fontIds.h"
+#include "mono/CleanRefresh.h"
 #include "mono/Cues.h"
 #include "mono/KeyChord.h"
 #include "mono/Model.h"
@@ -1317,6 +1318,7 @@ void loop() {
       (SETTINGS.shortPwrBtn == CrossPointSettings::SHORT_PWRBTN::FORCE_REFRESH &&
        mappedInputManager.wasPowerSingleClick())) {
     LOG_DBG("MAIN", "Manual screen refresh triggered");
+    mono::cleanNextRefresh(renderer);  // CrossMono: a half refresh does nothing here (mono/CleanRefresh.h)
     if (!activityManager.handleForcedRefresh()) {
       RenderLock lock;
       renderer.displayBuffer(HalDisplay::HALF_REFRESH);

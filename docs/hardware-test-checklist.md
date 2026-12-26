@@ -58,10 +58,9 @@ Every screen must be possible to leave.
 - [ ] Power-button click with each alternative binding (Bookmark, Sync, Reader menu, Page turn, Force refresh)
       does that action, and auto-sleep still powers the device off.
 - [ ] File Transfer with the server running (hotspot or a joined network): a click sleeps the device; set to
-      Refresh Screen, the serial log shows `Manual screen refresh triggered`. The panel shows no change: the display
-      driver skips a frame that is the same as the last one (known, in CrossPoint too). A click during an upload from
-      the browser sleeps the device at once, and after wake the unfinished file is not on the card. Holding both side
-      keys and Back still leave the screen (GitHub #25).
+      Refresh Screen, the screen flashes and traces of older screens are gone. A click during an upload from the
+      browser sleeps the device at once, and after wake the unfinished file is not on the card. Holding both side keys
+      and Back still leave the screen (GitHub #25).
 - [ ] Settings → Controls → Power button → Short click = Confirm, Double click = Ignore: a click during a font download
       (Settings → Reader → Manage Fonts), in the middle of the progress bar, does nothing, and the message after the
       download stays until a new click. The button is read at most four times a second, so a click right at the start
@@ -80,7 +79,14 @@ Every screen must be possible to leave.
 
 ## Display and light
 
-- [ ] Page turns are clean; a half refresh happens at the configured interval; no lasting ghosting after sleep.
+- [ ] With Settings → Display → Refresh Frequency = 5 pages, the screen flashes on about every fifth page, also in a book
+      with pictures, and the text looks the same after it. With Never, there is no flash on page turns, in menus or after
+      the keyboard. Moving the brightness slider and changing pictures in the image viewer never flash.
+- [ ] Type a few letters on the keyboard, then go Back: one flash, and no traces of the keyboard.
+- [ ] Sleep with a book cover as the sleep screen, after some flashes: 15 minutes later the background is as white as at
+      first. A refresh that pushes white pixels to white again made it grey (2026-12-25).
+- [ ] Turn 15 pages in night mode, switch it off in the control center and close it: the page flashes. In a development
+      build, the serial log shows `gray=1 full=1` for it and no `forced=1`.
 - [ ] Covers and the sleep screen show grey correctly.
 - [ ] With the sleep screen set to Dark (the default) or Light, it shows the CrossMono logo and name.
 - [ ] Frontlight on, off and brightness steps.

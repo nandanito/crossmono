@@ -1,6 +1,8 @@
 #include <HalDisplay.h>
 #include <HalGPIO.h>
 
+#include <algorithm>
+
 // Global HalDisplay instance
 HalDisplay display;
 
@@ -54,7 +56,37 @@ EInkDisplay::RefreshMode convertRefreshMode(HalDisplay::RefreshMode mode) {
   }
 }
 
+#if FREEINK_DEVICE_PAPERMONO
+// CrossMono: starts a clean refresh for FULL and returns true; the caller adds the grays. The driver's own full refresh
+// drives white pixels to white again: they gather charge and turn grey while the device sleeps. Its gray waveform
+// drives every pixel both ways with a sum of zero, and flashes. In night mode there is none, so FULL is a fast refresh
+// there.
+bool HalDisplay::startRefresh(const RefreshMode mode, const bool turnOffScreen) {
+  if (mode == FULL_REFRESH && !einkDisplay.isInverted()) {
+    fastRefreshes = 0;
+    // Not the overload without a mode: right after night mode that one falls back to the driver's own full refresh.
+    return einkDisplay.displayGrayscaleBase(GrayscaleMode::Overlay, EInkDisplay::FULL_REFRESH, turnOffScreen);
+  }
+  if (fastRefreshes < UINT8_MAX) ++fastRefreshes;
+  return false;
+}
+#endif
+
 void HalDisplay::displayBuffer(HalDisplay::RefreshMode mode, bool turnOffScreen) {
+#if FREEINK_DEVICE_PAPERMONO
+  if (startRefresh(mode, turnOffScreen)) {
+    static constexpr uint8_t NO_GRAY[DISPLAY_WIDTH_BYTES * 8] = {};
+    constexpr uint16_t ROWS = sizeof(NO_GRAY) / DISPLAY_WIDTH_BYTES;
+    for (const auto plane : {EInkDisplay::GRAY_PLANE_LSB, EInkDisplay::GRAY_PLANE_MSB}) {
+      for (uint16_t y = 0; y < DISPLAY_HEIGHT; y += ROWS) {
+        einkDisplay.writeGrayscalePlaneStrip(plane, NO_GRAY, y, std::min<uint16_t>(ROWS, DISPLAY_HEIGHT - y));
+      }
+    }
+    einkDisplay.displayGrayBuffer(turnOffScreen);
+    return;
+  }
+  if (mode == FULL_REFRESH) mode = FAST_REFRESH;
+#endif
   if (gpio.deviceIsX3() && mode == RefreshMode::HALF_REFRESH) {
     einkDisplay.requestResync(1);
   }
@@ -75,6 +107,10 @@ void HalDisplay::displayWindow(uint16_t x, uint16_t y, uint16_t w, uint16_t h, b
 }
 
 void HalDisplay::displayBufferAsync(HalDisplay::RefreshMode mode) {
+#if FREEINK_DEVICE_PAPERMONO
+  displayBuffer(mode);  // CrossMono: this driver always waits
+  return;
+#endif
   if (gpio.deviceIsX3() && mode == RefreshMode::HALF_REFRESH) {
     einkDisplay.requestResync(1);
   }
@@ -121,6 +157,10 @@ void HalDisplay::displayGrayscaleBase(RefreshMode fallback, bool turnOffScreen) 
     einkDisplay.requestResync(1);
   }
 
+#if FREEINK_DEVICE_PAPERMONO
+  if (startRefresh(fallback, turnOffScreen)) return;
+  if (fallback == RefreshMode::FULL_REFRESH) fallback = RefreshMode::FAST_REFRESH;
+#endif
   einkDisplay.displayGrayscaleBase(convertRefreshMode(fallback), turnOffScreen);
 }
 
