@@ -16,6 +16,7 @@ enum class NavSlot : uint8_t {
   Home,           // goes Home
   Model,          // the model's name on Home: a label, not a button
   ControlCenter,  // opens the control center
+  Menu,           // opens the reader menu, on the page of a book
 };
 
 struct NavSlots {
@@ -49,6 +50,13 @@ constexpr NavSlots navSlots(const NavScreen& screen) {
   }
   if (screen.controlCenter) slots.right = NavSlot::ControlCenter;
   return slots;
+}
+
+// The bar on the page of a book, below the status bar. The page is laid out without the bar's room when there is none,
+// so the same condition decides about both.
+constexpr NavSlots PAGE_NAV_SLOTS{NavSlot::Home, NavSlot::Menu, NavSlot::ControlCenter};
+constexpr bool pageHasNavBar(const bool portrait, const bool monoTheme, const bool readerNavBar) {
+  return portrait && monoTheme && readerNavBar;
 }
 
 // The screens pass their hint labels in the order of the front buttons, so Back is where the Back button is. That is

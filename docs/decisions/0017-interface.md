@@ -227,3 +227,19 @@ for a moment. In the device test, a sleep cover after eight of them had not chan
 
 This is not the grey refresh that the table under Grey rules out: it shows no grey. Night mode has no clean refresh,
 because the waveform is not available there.
+
+## Addendum 2026-12-26: the bar on the reading page
+
+Details from building it. The decision stands.
+
+- **The setting is under Settings → Reader**, above Customise Status Bar, and not inside it: that screen's list has no
+  place for a CrossMono entry without more edits.
+- **Text selection and the footnote picker have the bar when the page has it**, in place of the first point of the
+  addendum of 2026-12-24. With the setting off they have none, because the page is then laid out for the full screen.
+- **The bar works with Touch Reader Controls off.** That setting stops taps on the page. The edge swipes still work then,
+  and a visible button that does nothing would look broken. The control center, where touch is turned on again, is one tap
+  away.
+- **During automatic page turning, the first tap on Menu stops the turning**, as a tap in the middle of the page does.
+- **While the toolbar menu is open the bar is covered, not gone.** The page is stored with the bar under the menu, so it
+  is back when the menu closes. Only its taps are off, because the menu's own buttons are in the same place.
+- **A page that cannot be read from the SD card shows an error without a bar.** The swipes and the keys leave it.

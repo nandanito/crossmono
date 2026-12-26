@@ -55,62 +55,24 @@ fui::GestureBarButton barButton(const NavSlot slot, const char* back) {
     case NavSlot::ControlCenter:
       button.icon = fui::bitmapFromIcon(icon_sliders_horizontal_24);
       break;
+    case NavSlot::Menu:
+      button.label = tr(STR_NAV_BAR_MENU);
+      break;
   }
   return button;
 }
 
-}  // namespace
-
-// The next theme may draw no bar, and it does not know about ours.
-MonoTheme::~MonoTheme() { clearNavBar(); }
-
-void MonoTheme::drawHeader(const GfxRenderer& renderer, const Rect rect, const char* title, const char* subtitle,
-                           const bool backButton) const {
-  // A new frame of the screen. If it has a bar, drawButtonHints() follows; some states of a screen have none.
-  beginNavBarFrame();
-  // Only Home and the crash report have a header without a back button, and the crash report has a title.
-  homeHeader = !backButton && title == nullptr;
-  LyraTheme::drawHeader(renderer, rect, title, subtitle, backButton);
-}
-
-void MonoTheme::drawButtonHints(GfxRenderer& renderer, const char* btn1, const char* btn2, const char* btn3,
-                                const char* btn4) const {
-  if (overBookPage()) {
-    clearNavBar();
-    return;
-  }
+// `back` is the screen's own label for the left slot, or null.
+void drawBar(GfxRenderer& renderer, const NavSlots& slots, const char* back) {
   const int width = renderer.getScreenWidth();
   const int top = renderer.getScreenHeight() - NAV_BAR_HEIGHT;
-  const bool portrait = renderer.getOrientation() == GfxRenderer::Orientation::Portrait;
-  if (renderer.getRenderMode() != GfxRenderer::BW && !renderer.grayPlanesAreAbsolute()) {
-    // A grey pass over an image: zero bits keep the bar of the 1-bit pass, as in LyraTheme::drawButtonHints().
-    if (portrait) renderer.fillRect(0, top, width, NAV_BAR_HEIGHT, true);
-    return;
-  }
-
-  const char* const labels[4] = {btn1, btn2, btn3, btn4};
-  const char* back = backLabel(labels);
-  const auto backSays = [back](const char* label) { return back != nullptr && strcmp(back, label) == 0; };
-  // Behind "Cancel" is a download or a connection, behind "Exit" the file server. They read touches in a loop of their
-  // own, which looks for Back and Home only.
-  const bool busy = backSays(tr(STR_CANCEL)) || backSays(tr(STR_EXIT));
-  const bool controlCenter = !busy && !activityManager.requiresExclusiveStorageLoop();
-  const NavSlots slots = navSlots({.portrait = portrait,
-                                   .home = homeHeader,
-                                   .hasBack = back != nullptr,
-                                   .backGoesHome = backSays(tr(STR_HOME)),
-                                   .controlCenter = controlCenter});
-  homeHeader = false;
-  setNavBar(slots);
-  if (slots.empty()) return;
-
   renderer.fillRect(0, top, width, NAV_BAR_HEIGHT, false);  // the image viewer draws under the strip
   renderer.drawLine(0, top, width - 1, top);
 
   // Used only while drawing, and one screen draws at a time; its styles are too big for the stack.
   static fui::GestureBarProps bar;
   bar.left = barButton(slots.left, back);
-  if (slots.left != NavSlot::Empty) bar.left.label = back;  // also for Home, where it is the screen's own label
+  if (back) bar.left.label = back;  // also for Home, where it is the screen's own label
   bar.center = barButton(slots.centre, back);
   bar.right = barButton(slots.right, back);
   int bezelTop, bezelRight, bezelBottom, bezelLeft;  // the bar needs the sides only
@@ -146,6 +108,62 @@ void MonoTheme::drawButtonHints(GfxRenderer& renderer, const char* btn1, const c
   // The labels sit a little higher than the middle, in the part that is always visible.
   const fui::Rect labelRow{row.x, static_cast<int16_t>(row.y - 1), row.width, LABEL_HEIGHT};
   fui::gestureBar(ui.frame, labelRow, bar);
+}
+
+}  // namespace
+
+// The next theme may draw no bar, and it does not know about ours.
+MonoTheme::~MonoTheme() { clearNavBar(); }
+
+void MonoTheme::drawHeader(const GfxRenderer& renderer, const Rect rect, const char* title, const char* subtitle,
+                           const bool backButton) const {
+  // A new frame of the screen. If it has a bar, drawButtonHints() follows; some states of a screen have none.
+  beginNavBarFrame();
+  // Only Home and the crash report have a header without a back button, and the crash report has a title.
+  homeHeader = !backButton && title == nullptr;
+  LyraTheme::drawHeader(renderer, rect, title, subtitle, backButton);
+}
+
+void MonoTheme::drawButtonHints(GfxRenderer& renderer, const char* btn1, const char* btn2, const char* btn3,
+                                const char* btn4) const {
+  if (overBookPage() && !navBarHasStrip()) {
+    clearNavBar();
+    return;
+  }
+  const bool portrait = renderer.getOrientation() == GfxRenderer::Orientation::Portrait;
+  if (renderer.getRenderMode() != GfxRenderer::BW && !renderer.grayPlanesAreAbsolute()) {
+    // A grey pass over an image: zero bits keep the bar of the 1-bit pass, as in LyraTheme::drawButtonHints().
+    if (portrait) {
+      renderer.fillRect(0, renderer.getScreenHeight() - NAV_BAR_HEIGHT, renderer.getScreenWidth(), NAV_BAR_HEIGHT,
+                        true);
+    }
+    return;
+  }
+
+  const char* const labels[4] = {btn1, btn2, btn3, btn4};
+  const char* back = backLabel(labels);
+  const auto backSays = [back](const char* label) { return back != nullptr && strcmp(back, label) == 0; };
+  // Behind "Cancel" is a download or a connection, behind "Exit" the file server. They read touches in a loop of their
+  // own, which looks for Back and Home only.
+  const bool busy = backSays(tr(STR_CANCEL)) || backSays(tr(STR_EXIT));
+  const bool controlCenter = !busy && !activityManager.requiresExclusiveStorageLoop();
+  const NavSlots slots = navSlots({.portrait = portrait,
+                                   .home = homeHeader,
+                                   .hasBack = back != nullptr,
+                                   .backGoesHome = backSays(tr(STR_HOME)),
+                                   .controlCenter = controlCenter});
+  homeHeader = false;
+  setNavBar(slots);
+  if (slots.empty()) return;
+
+  drawBar(renderer, slots, back);
+}
+
+void drawPageNavBar(GfxRenderer& renderer, const bool underMenu) {
+  if (pageNavBarHeight(renderer) == 0) return;
+  // Not in the scan for glyphs before the page: it draws nothing, and the last screen is still on the panel.
+  if (!underMenu && !renderer.isFontCacheScanning()) setNavBar(PAGE_NAV_SLOTS);
+  drawBar(renderer, PAGE_NAV_SLOTS, nullptr);
 }
 
 }  // namespace mono

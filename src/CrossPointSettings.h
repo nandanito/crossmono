@@ -444,6 +444,9 @@ class CrossPointSettings : public PersistableStore<CrossPointSettings> {
   uint8_t sound = 0;
   // CrossMono: 1 = updates over Wi-Fi also offer release candidates (ADR 0016, src/mono/OtaRelease.h).
   uint8_t releaseCandidates = 0;
+  // CrossMono: 1 = the navigation bar is also on the page of a book, with the CrossMono theme (ADR 0017,
+  // src/mono/NavBar.h).
+  uint8_t readerNavBar = 1;
   // Language setting (Language enum index, default 0 = EN)
   uint8_t language = 0;
   // Keyboard layouts the user can reach, using keyboard_layouts::ALL table bits.

@@ -62,6 +62,7 @@
 #include "components/UITheme.h"
 #include "fontIds.h"
 #include "mono/CleanRefresh.h"
+#include "mono/NavBar.h"
 #include "sync/SyncEngine.h"
 #include "util/BookmarkUtil.h"
 #include "util/ButtonNavigator.h"
@@ -1808,6 +1809,7 @@ void EpubReaderActivity::renderBook() {
                                : statusBarHeight;
     orientedMarginBottom += SETTINGS.screenMargin + statusLane;
   }
+  orientedMarginBottom += mono::pageNavBarHeight(renderer);  // CrossMono: room for the navigation bar (mono/NavBar.h)
 
   const uint16_t viewportWidth = renderer.getScreenWidth() - orientedMarginLeft - orientedMarginRight;
   const uint16_t viewportHeight = renderer.getScreenHeight() - orientedMarginTop - orientedMarginBottom;
@@ -2688,8 +2690,10 @@ void EpubReaderActivity::renderStatusBar() const {
     title = epub ? epub->getTitle() : "";
   }
 
-  GUI.drawStatusBar(renderer, bookProgress, currentPage, pageCount, title, 0, textYOffset, true, currentPageBookmarked,
-                    section ? section->isBuilding() : false);
+  // CrossMono: the status bar stands above the navigation bar (mono/NavBar.h).
+  GUI.drawStatusBar(renderer, bookProgress, currentPage, pageCount, title, mono::pageNavBarHeight(renderer),
+                    textYOffset, true, currentPageBookmarked, section ? section->isBuilding() : false);
+  mono::drawPageNavBar(renderer, overlay != Overlay::None);
 }
 
 // ---------------------------------------------------------------------------
@@ -2919,6 +2923,7 @@ void EpubReaderActivity::closeOverlayToPage() {
     renderer.restoreBwBuffer(/*resyncPanelBaseline=*/false);
     overlayPageStored = false;
     renderer.displayBuffer(HalDisplay::FAST_REFRESH);
+    mono::restorePageNavBar(renderer);  // CrossMono: the bar is back with the page (mono/NavBar.h)
     return;
   }
   discardOverlayPage();
@@ -2926,6 +2931,7 @@ void EpubReaderActivity::closeOverlayToPage() {
 }
 
 void EpubReaderActivity::renderOverlay() {
+  mono::clearNavBar();  // CrossMono: the menu covers the navigation bar; its tools take the taps there (mono/NavBar.h)
   if (!epub || !section || !toolbarUi) return;
 
   ReaderToolbarUi::Model model;

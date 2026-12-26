@@ -73,6 +73,36 @@ TEST(NavBarSlots, EveryPortraitScreenHasAWayOut) {
   }
 }
 
+// --- The page of a book ---
+
+TEST(NavBarPage, HasHomeMenuAndControlCenter) {
+  EXPECT_EQ(mono::PAGE_NAV_SLOTS, (NavSlots{NavSlot::Home, NavSlot::Menu, NavSlot::ControlCenter}));
+}
+
+TEST(NavBarPage, NeedsPortraitTheThemeAndTheSetting) {
+  EXPECT_TRUE(mono::pageHasNavBar(true, true, true));
+  EXPECT_FALSE(mono::pageHasNavBar(false, true, true));
+  EXPECT_FALSE(mono::pageHasNavBar(true, false, true));
+  EXPECT_FALSE(mono::pageHasNavBar(true, true, false));
+}
+
+TEST(NavBarPage, MenuIsTheMiddleThird) {
+  EXPECT_EQ(mono::navSlotAt(mono::PAGE_NAV_SLOTS, 159, TOP, WIDTH, HEIGHT), NavSlot::Home);
+  EXPECT_EQ(mono::navSlotAt(mono::PAGE_NAV_SLOTS, 160, TOP, WIDTH, HEIGHT), NavSlot::Menu);
+  EXPECT_EQ(mono::navSlotAt(mono::PAGE_NAV_SLOTS, 319, HEIGHT - 1, WIDTH, HEIGHT), NavSlot::Menu);
+  EXPECT_EQ(mono::navSlotAt(mono::PAGE_NAV_SLOTS, 320, TOP, WIDTH, HEIGHT), NavSlot::ControlCenter);
+}
+
+TEST(NavBarPage, OtherScreensHaveNoMenuSlot) {
+  for (const bool home : {false, true}) {
+    for (const bool back : {false, true}) {
+      const NavSlots slots = mono::navSlots(
+          {.portrait = true, .home = home, .hasBack = back, .backGoesHome = false, .controlCenter = true});
+      for (const NavSlot slot : {slots.left, slots.centre, slots.right}) EXPECT_NE(slot, NavSlot::Menu);
+    }
+  }
+}
+
 // --- The Back label ---
 
 TEST(NavBarBackLabel, IsTheFirstLabelByDefault) {
@@ -151,7 +181,7 @@ TEST(NavBarRecord, StaysValidWhileItsScreenIsDrawnAgain) {
 }
 
 TEST(NavBarRecord, EverySlotLeavesTheMarkFree) {
-  for (const NavSlot slot : {NavSlot::Back, NavSlot::Home, NavSlot::Model, NavSlot::ControlCenter}) {
+  for (const NavSlot slot : {NavSlot::Back, NavSlot::Home, NavSlot::Model, NavSlot::ControlCenter, NavSlot::Menu}) {
     const NavSlots slots{slot, slot, slot};
     EXPECT_EQ(mono::packNavBar(slots, 7) & mono::NAV_BAR_REDRAWING, 0u);
     EXPECT_EQ(mono::unpackNavBar(mono::packNavBar(slots, 7), 7), slots);

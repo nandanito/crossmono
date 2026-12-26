@@ -132,5 +132,5 @@ class ClipSelectionActivity final : public Activity {
   int lastRenderedPageOffset = -1;
   int lastRenderedTextOffset = 0;
   int lastRenderedTextXOffset = 0;
-  mono::OverBookPage overBookPage;  // CrossMono: no navigation bar over the page (mono/NavBar.h)
+  mono::OverBookPage overBookPage;  // CrossMono: a navigation bar only if the page has one (mono/NavBar.h)
 };
