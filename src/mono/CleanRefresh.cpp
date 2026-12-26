@@ -39,12 +39,19 @@ void cleanNextRefresh(const GfxRenderer& renderer) {
   renderer.promoteNextRefresh(HalDisplay::FULL_REFRESH);
 }
 
+void cleanForSleep(const GfxRenderer& renderer) {
+  RenderLock lock;
+  for (int i = 1; i < CLEANS_BEFORE_SLEEP; ++i) renderer.displayBuffer(HalDisplay::FULL_REFRESH);
+  renderer.promoteNextRefresh(HalDisplay::FULL_REFRESH);
+}
+
 #else
 
 void beginScreenFrame(const GfxRenderer&, bool) {}
 void beginPageFrame(const GfxRenderer&) {}
 void keyboardClosed() {}
 void cleanNextRefresh(const GfxRenderer&) {}
+void cleanForSleep(const GfxRenderer&) {}
 
 #endif
 

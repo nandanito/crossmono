@@ -30,4 +30,12 @@ void keyboardClosed();
 // The user asks for it: the next refresh is a clean one. Takes the RenderLock.
 void cleanNextRefresh(const GfxRenderer& renderer);
 
+// The sleep screen stays for hours, and one clean refresh leaves traces of a picture that stood for minutes. So the
+// blank frame before it is refreshed cleanly this many times, whatever the setting says.
+constexpr int CLEANS_BEFORE_SLEEP = 4;
+
+// Called with the blank frame drawn and not yet displayed: does all but the last, which is the next refresh. Takes the
+// RenderLock.
+void cleanForSleep(const GfxRenderer& renderer);
+
 }  // namespace mono
