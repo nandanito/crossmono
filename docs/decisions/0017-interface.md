@@ -223,7 +223,7 @@ half refresh: pictures, screenshots, the sleep screen. The rules are in `src/mon
 again, and nothing balances that charge. In a test build with one on every new screen, a sleep cover was fine 40 seconds
 into the sleep; at nine minutes its background was grey and showed the shapes of older screens. So a clean refresh uses
 the driver's grey waveform, which drives every pixel both ways with a sum of zero (390 ms). The screen looks like a negative
-for a moment. In one test, a sleep cover after eight of them looked the same to Nandan hours later.
+for a moment. In the device test, a sleep cover after eight of them had not changed after 17 hours.
 
 This is not the grey refresh that the table under Grey rules out: it shows no grey. Night mode has no clean refresh,
 because the waveform is not available there.
