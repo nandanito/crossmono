@@ -8,6 +8,7 @@
 
 #include <atomic>
 
+#include "CrossPointSettings.h"
 #include "activities/ActivityManager.h"
 
 extern GfxRenderer renderer;  // main.cpp
@@ -41,11 +42,25 @@ void finishNavBarFrame() {
 
 void clearNavBar() { drawnBar.store(0, std::memory_order_relaxed); }
 
+int pageNavBarHeight(const GfxRenderer& renderer) {
+  const bool portrait = renderer.getOrientation() == GfxRenderer::Orientation::Portrait;
+  return pageHasNavBar(portrait, SETTINGS.uiTheme == CrossPointSettings::CROSSMONO, SETTINGS.readerNavBar != 0)
+             ? NAV_BAR_HEIGHT
+             : 0;
+}
+
+void restorePageNavBar(const GfxRenderer& renderer) {
+  setNavBar(pageNavBarHeight(renderer) != 0 ? PAGE_NAV_SLOTS : NavSlots{});
+}
+
 OverBookPage::OverBookPage() { overBookPages.fetch_add(1, std::memory_order_relaxed); }
 OverBookPage::~OverBookPage() { overBookPages.fetch_sub(1, std::memory_order_relaxed); }
 bool overBookPage() { return overBookPages.load(std::memory_order_relaxed) != 0; }
 
-bool navBarHasStrip() { return !overBookPage() && ::renderer.getOrientation() == GfxRenderer::Orientation::Portrait; }
+bool navBarHasStrip() {
+  if (overBookPage()) return pageNavBarHeight(::renderer) != 0;
+  return ::renderer.getOrientation() == GfxRenderer::Orientation::Portrait;
+}
 
 bool navBarCovers(const GfxRenderer& renderer, const float nx, const float ny) {
   if (slotsOnScreen(renderer).empty()) return false;
@@ -71,6 +86,9 @@ void setNavBar(const NavSlots&) {}
 void beginNavBarFrame() {}
 void finishNavBarFrame() {}
 void clearNavBar() {}
+int pageNavBarHeight(const GfxRenderer&) { return 0; }
+void drawPageNavBar(GfxRenderer&, bool) {}
+void restorePageNavBar(const GfxRenderer&) {}
 OverBookPage::OverBookPage() {}
 OverBookPage::~OverBookPage() {}
 bool overBookPage() { return false; }

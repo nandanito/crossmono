@@ -55,5 +55,5 @@ class EpubReaderFootnoteSelectActivity final : public Activity {
   int snapshotIdx = -1;
 
   unsigned long lastHorizontalMoveTime = 0;
-  mono::OverBookPage overBookPage;  // CrossMono: no navigation bar over the page (mono/NavBar.h)
+  mono::OverBookPage overBookPage;  // CrossMono: a navigation bar only if the page has one (mono/NavBar.h)
 };

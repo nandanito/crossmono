@@ -439,7 +439,10 @@ bool MappedInputManager::wasTopEdgeDownSwipe() const { return wasEdgeSwipe(fui::
 
 bool MappedInputManager::wasBottomEdgeUpSwipe() const { return wasEdgeSwipe(fui::ScreenEdge::Bottom); }
 
-bool MappedInputManager::wasMenuGesture() const { return wasTopEdgeDownSwipe(); }
+bool MappedInputManager::wasMenuGesture() const {
+  // CrossMono: or Menu in the navigation bar on the page of a book (mono/NavBar.h).
+  return wasTopEdgeDownSwipe() || mono::navBarTapped(gpio, renderer, mono::NavSlot::Menu);
+}
 
 bool MappedInputManager::wasReaderMenuSwipeUp() const { return gpio.hasHomeKey() && wasBottomEdgeUpSwipe(); }
 

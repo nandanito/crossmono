@@ -11,7 +11,8 @@ class HalGPIO;
 namespace mono {
 
 // Records the bar that was just drawn for the screen in front; without slots, that there is none. Called where the
-// screen is drawn: by the render task under RenderLock, or by the loop task from an activity's onEnter().
+// screen is drawn: by the render task under RenderLock, or by the loop task, from an activity's onEnter() or under
+// RenderLock (restorePageNavBar()).
 void setNavBar(const NavSlots& slots);
 
 // The screen in front is drawn again from here on, perhaps without a bar. The old bar keeps its taps until the new one
@@ -22,9 +23,20 @@ void finishNavBarFrame();
 // There is no bar any more, at once.
 void clearNavBar();
 
-// A member of the screens that draw on top of a book's page: text selection and the footnote picker. The page is laid
-// out for the full screen, so a bar, and the room that these screens leave for it, would hide lines of its text. While
-// such a screen exists there is no bar and no strip.
+// The bar on the page of a book, which has no hint strip. The page leaves this much room for it below the status bar: 0
+// without the setting Navigation Bar in Reader, with another theme, and in the rotated orientations.
+int pageNavBarHeight(const GfxRenderer& renderer);
+
+// Draws that bar, if there is one, and records it. Under the open toolbar menu it is only drawn: the menu covers it,
+// and the page is stored with it, for the moment when the menu closes. Called by the render task, under RenderLock.
+void drawPageNavBar(GfxRenderer& renderer, bool underMenu);
+
+// The stored page is back on the panel, with its bar.
+void restorePageNavBar(const GfxRenderer& renderer);
+
+// A member of the screens that draw on top of a book's page: text selection and the footnote picker. Where the page has
+// no room for a bar, a bar, and the room that these screens leave for it, would hide lines of its text. So while such a
+// screen exists there is a bar and a strip only if the page has one.
 class OverBookPage {
  public:
   OverBookPage();
@@ -34,8 +46,8 @@ class OverBookPage {
 };
 bool overBookPage();
 
-// True when screens leave the strip free for the bar: in Portrait, and not over a book's page. UITheme::getMetrics()
-// asks.
+// True when screens leave the strip free for the bar: in Portrait, but over a book's page only if the page does too.
+// UITheme::getMetrics() asks.
 bool navBarHasStrip();
 
 // True when a touch, in HalGPIO's normalized coordinates, is on the bar that is on the screen now. It then belongs to

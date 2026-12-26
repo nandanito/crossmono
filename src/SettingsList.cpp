@@ -138,6 +138,11 @@ void forEachBaseSetting(SettingVisitor visit, void* context) {
                          StrId::STR_CAT_READER));
   emit(SettingInfo::Toggle(StrId::STR_SAVE_VOCABULARY_LOOKUPS, &CrossPointSettings::vocabularyHistoryEnabled,
                            "vocabularyHistoryEnabled", StrId::STR_CAT_READER));
+#if FREEINK_DEVICE_PAPERMONO
+  // CrossMono: last in the Reader group, so that it stands above Customise Status Bar (ADR 0017).
+  emit(SettingInfo::Toggle(StrId::STR_READER_NAV_BAR, &CrossPointSettings::readerNavBar, "readerNavBar",
+                           StrId::STR_CAT_READER));
+#endif
   // --- Controls ---
 #if FREEINK_CAP_HAPTIC
   emit(SettingInfo::Enum(StrId::STR_VIBRATION, &CrossPointSettings::vibration,

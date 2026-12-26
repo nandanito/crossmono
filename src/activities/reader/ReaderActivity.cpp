@@ -262,7 +262,7 @@ void ReaderActivity::loop() {
 }
 
 void ReaderActivity::render(RenderLock&&) {
-  // CrossMono: a page has no bar; the end-of-book menu and the error screens below draw their own (mono/NavBar.h).
+  // CrossMono: a page, the end-of-book menu and the error screens draw their own bar, or none (mono/NavBar.h).
   mono::beginNavBarFrame();
   if (isAtEndOfBook()) {
     if (!endOfBookOptions) {

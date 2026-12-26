@@ -16,7 +16,12 @@ section: the release page does not resolve links relative to the repository.
 - A navigation bar at the bottom of the screen, with the CrossMono theme: the screen's own Back button (Back, Cancel,
   Exit, or Resume on Home), Home, and the control center. On Home, the middle shows which model the device is,
   PaperMono or PaperMono-Lite, in place of the Home button. The bar is on lists, settings, popups and sub-screens in
-  the upright orientation, not yet on the page of a book. Swipes, the back arrow and the keys work as before.
+  the upright orientation. Swipes, the back arrow and the keys work as before.
+- The navigation bar on the page of a book, below the status bar: Home, Menu (the reader menu) and the control center.
+  Settings → Reader → Navigation Bar in Reader turns it off; then the page has its full height again. There is no bar in
+  the rotated orientations and in XTC books. When the bar appears or goes away, for example after a change of the theme
+  or of this setting, each chapter is laid out again the next time it is opened. The reading position is
+  kept, but Back from a link that was followed before the change can end a few pages away.
 
 ### Fixed
 
