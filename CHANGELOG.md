@@ -20,7 +20,8 @@ section: the release page does not resolve links relative to the repository.
 - The navigation bar on the page of a book, below the status bar: Home, Menu (the reader menu) and the control center.
   Settings → Reader → Navigation Bar in Reader turns it off; then the page has its full height again. There is no bar in
   the rotated orientations and in XTC books. When the bar appears or goes away, for example after a change of the theme
-  or of this setting, each chapter is laid out again the next time it is opened. The reading position is kept.
+  or of this setting, each chapter is laid out again the next time it is opened. The reading position is
+  kept, but Back from a link that was followed before the change can end a few pages away.
 
 ### Fixed
 

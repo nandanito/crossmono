@@ -236,10 +236,15 @@ Details from building it. The decision stands.
   place for a CrossMono entry without more edits.
 - **Text selection and the footnote picker have the bar when the page has it**, in place of the first point of the
   addendum of 2026-12-24. With the setting off they have none, because the page is then laid out for the full screen.
-- **The bar works with Touch Reader Controls off.** That setting stops taps on the page. The edge swipes still work then,
+- **The bar works with Touch controls while reading off.** That setting stops taps on the page. The edge swipes still work then,
   and a visible button that does nothing would look broken. The control center, where touch is turned on again, is one tap
   away.
 - **During automatic page turning, the first tap on Menu stops the turning**, as a tap in the middle of the page does.
 - **While the toolbar menu is open the bar is covered, not gone.** The page is stored with the bar under the menu, so it
   is back when the menu closes. Only its taps are off, because the menu's own buttons are in the same place.
+- **The reading position is kept through the new layout, but not the way back from a link.** After following a link, Back
+  goes to a page number. If the layout changed in between, that number is from the old layout (`links.bin` holds no text
+  position). This is CrossPoint's, and comes with every new layout, for example after a change of the font size. A rare
+  second case: pictures with no character between them in the file, not even a line break, share one text position, and
+  the book then opens at the last of them.
 - **A page that cannot be read from the SD card shows an error without a bar.** The swipes and the keys leave it.
