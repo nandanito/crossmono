@@ -76,7 +76,23 @@ TEST(NavBarSlots, EveryPortraitScreenHasAWayOut) {
 // --- The page of a book ---
 
 TEST(NavBarPage, HasHomeMenuAndControlCenter) {
-  EXPECT_EQ(mono::PAGE_NAV_SLOTS, (NavSlots{NavSlot::Home, NavSlot::Menu, NavSlot::ControlCenter}));
+  EXPECT_EQ(mono::pageNavSlots(false), (NavSlots{NavSlot::Home, NavSlot::Menu, NavSlot::ControlCenter}));
+}
+
+TEST(NavBarPage, HasBackInPlaceOfHomeAfterALink) {
+  // Not NavSlot::Back: that is the Back button, which in a book also means Home or the file browser.
+  EXPECT_EQ(mono::pageNavSlots(true), (NavSlots{NavSlot::LinkBack, NavSlot::Menu, NavSlot::ControlCenter}));
+}
+
+TEST(NavBarPage, HomeWaitsUntilBackIsOffThePanel) {
+  constexpr NavSlots page = mono::pageNavSlots(false);
+  constexpr NavSlots linkPage = mono::pageNavSlots(true);
+  EXPECT_TRUE(mono::navBarWaitsForPanel(linkPage, page));
+  EXPECT_FALSE(mono::navBarWaitsForPanel(linkPage, linkPage));
+  // The other way round a page with pictures shows its bar long before it is finished.
+  EXPECT_FALSE(mono::navBarWaitsForPanel(page, linkPage));
+  EXPECT_FALSE(mono::navBarWaitsForPanel(page, page));
+  EXPECT_FALSE(mono::navBarWaitsForPanel({}, page));
 }
 
 TEST(NavBarPage, NeedsPortraitTheThemeAndTheSetting) {
@@ -87,18 +103,22 @@ TEST(NavBarPage, NeedsPortraitTheThemeAndTheSetting) {
 }
 
 TEST(NavBarPage, MenuIsTheMiddleThird) {
-  EXPECT_EQ(mono::navSlotAt(mono::PAGE_NAV_SLOTS, 159, TOP, WIDTH, HEIGHT), NavSlot::Home);
-  EXPECT_EQ(mono::navSlotAt(mono::PAGE_NAV_SLOTS, 160, TOP, WIDTH, HEIGHT), NavSlot::Menu);
-  EXPECT_EQ(mono::navSlotAt(mono::PAGE_NAV_SLOTS, 319, HEIGHT - 1, WIDTH, HEIGHT), NavSlot::Menu);
-  EXPECT_EQ(mono::navSlotAt(mono::PAGE_NAV_SLOTS, 320, TOP, WIDTH, HEIGHT), NavSlot::ControlCenter);
+  constexpr NavSlots PAGE = mono::pageNavSlots(false);
+  EXPECT_EQ(mono::navSlotAt(PAGE, 159, TOP, WIDTH, HEIGHT), NavSlot::Home);
+  EXPECT_EQ(mono::navSlotAt(PAGE, 160, TOP, WIDTH, HEIGHT), NavSlot::Menu);
+  EXPECT_EQ(mono::navSlotAt(PAGE, 319, HEIGHT - 1, WIDTH, HEIGHT), NavSlot::Menu);
+  EXPECT_EQ(mono::navSlotAt(PAGE, 320, TOP, WIDTH, HEIGHT), NavSlot::ControlCenter);
 }
 
-TEST(NavBarPage, OtherScreensHaveNoMenuSlot) {
+TEST(NavBarPage, OtherScreensHaveNoSlotOfThePage) {
   for (const bool home : {false, true}) {
     for (const bool back : {false, true}) {
       const NavSlots slots = mono::navSlots(
           {.portrait = true, .home = home, .hasBack = back, .backGoesHome = false, .controlCenter = true});
-      for (const NavSlot slot : {slots.left, slots.centre, slots.right}) EXPECT_NE(slot, NavSlot::Menu);
+      for (const NavSlot slot : {slots.left, slots.centre, slots.right}) {
+        EXPECT_NE(slot, NavSlot::Menu);
+        EXPECT_NE(slot, NavSlot::LinkBack);
+      }
     }
   }
 }
@@ -181,7 +201,8 @@ TEST(NavBarRecord, StaysValidWhileItsScreenIsDrawnAgain) {
 }
 
 TEST(NavBarRecord, EverySlotLeavesTheMarkFree) {
-  for (const NavSlot slot : {NavSlot::Back, NavSlot::Home, NavSlot::Model, NavSlot::ControlCenter, NavSlot::Menu}) {
+  for (const NavSlot slot :
+       {NavSlot::Back, NavSlot::Home, NavSlot::Model, NavSlot::ControlCenter, NavSlot::Menu, NavSlot::LinkBack}) {
     const NavSlots slots{slot, slot, slot};
     EXPECT_EQ(mono::packNavBar(slots, 7) & mono::NAV_BAR_REDRAWING, 0u);
     EXPECT_EQ(mono::unpackNavBar(mono::packNavBar(slots, 7), 7), slots);

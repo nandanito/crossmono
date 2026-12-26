@@ -15,6 +15,9 @@ namespace mono {
 // RenderLock (restorePageNavBar()).
 void setNavBar(const NavSlots& slots);
 
+// The same for the page of a book that is being drawn; see navBarWaitsForPanel().
+void setPageNavBar(const NavSlots& slots);
+
 // The screen in front is drawn again from here on, perhaps without a bar. The old bar keeps its taps until the new one
 // is recorded, or until finishNavBarFrame(), which the render task calls when the frame is on the panel.
 void beginNavBarFrame();
@@ -28,10 +31,11 @@ void clearNavBar();
 int pageNavBarHeight(const GfxRenderer& renderer);
 
 // Draws that bar, if there is one, and records it. Under the open toolbar menu it is only drawn: the menu covers it,
-// and the page is stored with it, for the moment when the menu closes. Called by the render task, under RenderLock.
-void drawPageNavBar(GfxRenderer& renderer, bool underMenu);
+// and the page is stored with it, for the moment when the menu closes. `linkPage` as in pageNavSlots(). Called by the
+// render task, under RenderLock.
+void drawPageNavBar(GfxRenderer& renderer, bool underMenu, bool linkPage);
 
-// The stored page is back on the panel, with its bar.
+// The stored page is back on the panel, with the bar that was drawn last. Called under RenderLock.
 void restorePageNavBar(const GfxRenderer& renderer);
 
 // A member of the screens that draw on top of a book's page: text selection and the footnote picker. Where the page has

@@ -240,6 +240,18 @@ Details from building it. The decision stands.
   and a visible button that does nothing would look broken. The control center, where touch is turned on again, is one tap
   away.
 - **During automatic page turning, the first tap on Menu stops the turning**, as a tap in the middle of the page does.
+- **On the page that a link or a footnote opened, the left slot is Back in place of Home** (added after the device test of
+  the bar, agreed with Nandan). It returns to where the link was; until then only the swipe from the left and the keys did
+  that. It is there on that one page: after a page turn, Home is back, also when the reader turns back to the page. The
+  reader itself remembers the way back until it is used, also over a restart, so after a link in a table of contents Back
+  would otherwise replace Home for the rest of the book. The slot is also Home again after Back and when the book is opened
+  again. The swipe and the keys still go back then, while there is a way back. The bar knows the page by its number: after
+  a new layout of the text (for example another font size) it shows Home if the number has changed, and Back if not. The
+  end-of-book screen has no number, so Back stays when the reader turns there from the link's page and back.
+- **That Back is not the Back button** (`NavSlot::LinkBack`). In a book the Back button can also leave the book, to Home or
+  to the file browser, by how long it is held and by the setting Short Back to File Browser. Back in the bar only goes
+  back, once, and it stops automatic page turning. While the page behind it is drawn, the panel still shows Back, so Home
+  takes only taps that begin when that page is on the panel. A second tap on Back does nothing.
 - **While the toolbar menu is open the bar is covered, not gone.** The page is stored with the bar under the menu, so it
   is back when the menu closes. Only its taps are off, because the menu's own buttons are in the same place.
 - **The reading position is kept through the new layout, but not the way back from a link.** After following a link, Back

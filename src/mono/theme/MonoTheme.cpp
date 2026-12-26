@@ -58,6 +58,9 @@ fui::GestureBarButton barButton(const NavSlot slot, const char* back) {
     case NavSlot::Menu:
       button.label = tr(STR_NAV_BAR_MENU);
       break;
+    case NavSlot::LinkBack:
+      button.label = tr(STR_BACK);
+      break;
   }
   return button;
 }
@@ -110,6 +113,8 @@ void drawBar(GfxRenderer& renderer, const NavSlots& slots, const char* back) {
   fui::gestureBar(ui.frame, labelRow, bar);
 }
 
+NavSlots pageSlots;  // the page's bar that was drawn last, also under the menu; guarded by the RenderLock
+
 }  // namespace
 
 // The next theme may draw no bar, and it does not know about ours.
@@ -159,11 +164,16 @@ void MonoTheme::drawButtonHints(GfxRenderer& renderer, const char* btn1, const c
   drawBar(renderer, slots, back);
 }
 
-void drawPageNavBar(GfxRenderer& renderer, const bool underMenu) {
+void drawPageNavBar(GfxRenderer& renderer, const bool underMenu, const bool linkPage) {
   if (pageNavBarHeight(renderer) == 0) return;
+  pageSlots = pageNavSlots(linkPage);
   // Not in the scan for glyphs before the page: it draws nothing, and the last screen is still on the panel.
-  if (!underMenu && !renderer.isFontCacheScanning()) setNavBar(PAGE_NAV_SLOTS);
-  drawBar(renderer, PAGE_NAV_SLOTS, nullptr);
+  if (!underMenu && !renderer.isFontCacheScanning()) setPageNavBar(pageSlots);
+  drawBar(renderer, pageSlots, nullptr);
+}
+
+void restorePageNavBar(const GfxRenderer& renderer) {
+  setNavBar(pageNavBarHeight(renderer) != 0 ? pageSlots : NavSlots{});
 }
 
 }  // namespace mono
