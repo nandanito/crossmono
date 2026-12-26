@@ -96,3 +96,14 @@ target_link_libraries(MonoCleanRefreshTest PRIVATE
 )
 
 gtest_discover_tests(MonoCleanRefreshTest)
+
+add_executable(MonoLinkPageTest LinkPageTest.cpp)
+
+target_include_directories(MonoLinkPageTest PRIVATE ${REPO_ROOT}/src)
+
+target_link_libraries(MonoLinkPageTest PRIVATE
+  crosspoint_test_common
+  GTest::gtest_main
+)
+
+gtest_discover_tests(MonoLinkPageTest)

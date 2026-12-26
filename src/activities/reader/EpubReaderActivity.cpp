@@ -898,6 +898,16 @@ void EpubReaderActivity::loop() {
     return;
   }
 
+  // CrossMono: Back in the navigation bar, on the page that a link opened (mono/LinkPage.h).
+  if (mono::navBarTapped(gpio, renderer, mono::NavSlot::LinkBack)) {
+    if (linkPage.isOpen()) {
+      automaticPageTurnActive = false;
+      pendingManualTurn = 0;
+      restoreSavedPosition();
+    }
+    return;
+  }
+
   switch (mappedInput.homeButtonAction()) {
     case HomeButtonAction::FileBrowser:
     case HomeButtonAction::ReaderMenu:
@@ -2693,7 +2703,7 @@ void EpubReaderActivity::renderStatusBar() const {
   // CrossMono: the status bar stands above the navigation bar (mono/NavBar.h).
   GUI.drawStatusBar(renderer, bookProgress, currentPage, pageCount, title, mono::pageNavBarHeight(renderer),
                     textYOffset, true, currentPageBookmarked, section ? section->isBuilding() : false);
-  mono::drawPageNavBar(renderer, overlay != Overlay::None);
+  mono::drawPageNavBar(renderer, overlay != Overlay::None, linkPage.drawn(currentSpineIndex, currentPage));
 }
 
 // ---------------------------------------------------------------------------
@@ -3479,6 +3489,7 @@ void EpubReaderActivity::navigateToHref(const std::string& hrefStr, const bool s
 
   {
     RenderLock lock;
+    if (savePosition) linkPage.opened();  // CrossMono: its page has Back in the navigation bar (mono/LinkPage.h)
     clearDeferredReposition();
     pendingAnchor = std::move(anchor);
     currentSpineIndex = targetSpineIndex;
@@ -3543,6 +3554,7 @@ void EpubReaderActivity::restoreSavedPosition() {
 
   {
     RenderLock lock;
+    linkPage.closed();  // CrossMono (mono/LinkPage.h)
     clearDeferredReposition();
     currentSpineIndex = pos.spineIndex;
     nextPageNumber = pos.pageNumber;

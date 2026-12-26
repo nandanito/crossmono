@@ -17,6 +17,7 @@ enum class NavSlot : uint8_t {
   Model,          // the model's name on Home: a label, not a button
   ControlCenter,  // opens the control center
   Menu,           // opens the reader menu, on the page of a book
+  LinkBack,       // returns to where a link was followed, on the page that it opened
 };
 
 struct NavSlots {
@@ -52,9 +53,20 @@ constexpr NavSlots navSlots(const NavScreen& screen) {
   return slots;
 }
 
-// The bar on the page of a book, below the status bar. The page is laid out without the bar's room when there is none,
-// so the same condition decides about both.
-constexpr NavSlots PAGE_NAV_SLOTS{NavSlot::Home, NavSlot::Menu, NavSlot::ControlCenter};
+// The bar on the page of a book, below the status bar. `linkPage`: a link opened this page (mono/LinkPage.h). Its Back
+// is a slot of its own and not the Back button, which can also leave the book (ReaderUtils::handleBackNavigation()).
+constexpr NavSlots pageNavSlots(const bool linkPage) {
+  return {linkPage ? NavSlot::LinkBack : NavSlot::Home, NavSlot::Menu, NavSlot::ControlCenter};
+}
+
+// Whether the old bar keeps its taps until the page that is being drawn is on the panel. Until then the panel shows
+// Back where Home will be, and a second tap on Back must not leave the book. Other bars count as soon as they are
+// drawn.
+constexpr bool navBarWaitsForPanel(const NavSlots& old, const NavSlots& next) {
+  return old.left == NavSlot::LinkBack && next.left != NavSlot::LinkBack;
+}
+
+// The page is laid out without the bar's room when there is none, so the same condition decides about both.
 constexpr bool pageHasNavBar(const bool portrait, const bool monoTheme, const bool readerNavBar) {
   return portrait && monoTheme && readerNavBar;
 }

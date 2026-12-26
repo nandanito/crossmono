@@ -20,37 +20,55 @@ namespace mono {
 
 namespace {
 std::atomic<uint32_t> drawnBar{0};  // packNavBar()
+std::atomic<uint32_t> nextBar{0};   // the same, for a bar that waits until its page is on the panel
+std::atomic<uint32_t> waitedMs{0};  // when the last such bar came onto the panel
 std::atomic<uint8_t> overBookPages{0};
 
 NavSlots slotsOnScreen(const GfxRenderer& renderer) {
   if (renderer.getOrientation() != GfxRenderer::Orientation::Portrait) return {};
-  return unpackNavBar(drawnBar.load(std::memory_order_relaxed), activityManager.visit());
+  return unpackNavBar(drawnBar.load(std::memory_order_acquire), activityManager.visit());
 }
 }  // namespace
 
 void setNavBar(const NavSlots& slots) {
+  nextBar.store(0, std::memory_order_relaxed);
   drawnBar.store(packNavBar(slots, activityManager.visit()), std::memory_order_relaxed);
 }
 
-void beginNavBarFrame() { drawnBar.fetch_or(NAV_BAR_REDRAWING, std::memory_order_relaxed); }
+void setPageNavBar(const NavSlots& slots) {
+  const uint32_t visit = activityManager.visit();
+  if (navBarWaitsForPanel(unpackNavBar(drawnBar.load(std::memory_order_relaxed), visit), slots)) {
+    nextBar.store(packNavBar(slots, visit), std::memory_order_relaxed);
+  } else {
+    setNavBar(slots);
+  }
+}
+
+void beginNavBarFrame() {
+  nextBar.store(0, std::memory_order_relaxed);
+  drawnBar.fetch_or(NAV_BAR_REDRAWING, std::memory_order_relaxed);
+}
 
 void finishNavBarFrame() {
   uint32_t bar = drawnBar.load(std::memory_order_relaxed);
+  const uint32_t next = nextBar.exchange(0, std::memory_order_relaxed);
+  if (next != 0) waitedMs.store(millis(), std::memory_order_relaxed);
   // Only the marked bar: the loop task may have recorded the next screen's in the meantime.
-  if (bar & NAV_BAR_REDRAWING) drawnBar.compare_exchange_strong(bar, 0, std::memory_order_relaxed);
+  if (bar & NAV_BAR_REDRAWING) {
+    drawnBar.compare_exchange_strong(bar, next, std::memory_order_release, std::memory_order_relaxed);
+  }
 }
 
-void clearNavBar() { drawnBar.store(0, std::memory_order_relaxed); }
+void clearNavBar() {
+  nextBar.store(0, std::memory_order_relaxed);
+  drawnBar.store(0, std::memory_order_relaxed);
+}
 
 int pageNavBarHeight(const GfxRenderer& renderer) {
   const bool portrait = renderer.getOrientation() == GfxRenderer::Orientation::Portrait;
   return pageHasNavBar(portrait, SETTINGS.uiTheme == CrossPointSettings::CROSSMONO, SETTINGS.readerNavBar != 0)
              ? NAV_BAR_HEIGHT
              : 0;
-}
-
-void restorePageNavBar(const GfxRenderer& renderer) {
-  setNavBar(pageNavBarHeight(renderer) != 0 ? PAGE_NAV_SLOTS : NavSlots{});
 }
 
 OverBookPage::OverBookPage() { overBookPages.fetch_add(1, std::memory_order_relaxed); }
@@ -77,17 +95,22 @@ bool navBarTapped(const HalGPIO& gpio, const GfxRenderer& renderer, const NavSlo
   int x = 0;
   int y = 0;
   renderer.tapToLogical(nx, ny, x, y);
-  return navSlotAt(slotsOnScreen(renderer), x, y, renderer.getScreenWidth(), renderer.getScreenHeight()) == slot;
+  if (navSlotAt(slotsOnScreen(renderer), x, y, renderer.getScreenWidth(), renderer.getScreenHeight()) != slot) {
+    return false;
+  }
+  // A tap counts when the finger lifts. If it came down before Home replaced Back on the panel, it was meant for Back.
+  return slot != NavSlot::Home || gpio.lastTouchHeldMs() <= millis() - waitedMs.load(std::memory_order_relaxed);
 }
 
 #else
 
 void setNavBar(const NavSlots&) {}
+void setPageNavBar(const NavSlots&) {}
 void beginNavBarFrame() {}
 void finishNavBarFrame() {}
 void clearNavBar() {}
 int pageNavBarHeight(const GfxRenderer&) { return 0; }
-void drawPageNavBar(GfxRenderer&, bool) {}
+void drawPageNavBar(GfxRenderer&, bool, bool) {}
 void restorePageNavBar(const GfxRenderer&) {}
 OverBookPage::OverBookPage() {}
 OverBookPage::~OverBookPage() {}

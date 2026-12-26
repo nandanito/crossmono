@@ -18,6 +18,7 @@ section: the release page does not resolve links relative to the repository.
   PaperMono or PaperMono-Lite, in place of the Home button. The bar is on lists, settings, popups and sub-screens in
   the upright orientation. Swipes, the back arrow and the keys work as before.
 - The navigation bar on the page of a book, below the status bar: Home, Menu (the reader menu) and the control center.
+  On a page that a link or a footnote opened, Back takes the place of Home until the page is turned.
   Settings → Reader → Navigation Bar in Reader turns it off; then the page has its full height again. There is no bar in
   the rotated orientations and in XTC books. When the bar appears or goes away, for example after a change of the theme
   or of this setting, each chapter is laid out again the next time it is opened. The reading position is

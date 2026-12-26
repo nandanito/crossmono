@@ -20,6 +20,7 @@
 #include "ReaderActivity.h"
 #include "ReaderToolbarUi.h"
 #include "components/OptionPopup.h"
+#include "mono/LinkPage.h"
 
 class EpubReaderActivity final : public ReaderActivity {
 #ifdef BOARD_HAS_PSRAM
@@ -134,6 +135,7 @@ class EpubReaderActivity final : public ReaderActivity {
   // still returns to where a followed link was tapped.
   void saveLinkStack() const;
   void loadLinkStack();
+  mutable mono::LinkPage linkPage;  // CrossMono: Back in the navigation bar, on the page that a link opened
 
   uint16_t buildViewportWidth = 0;
   uint16_t buildViewportHeight = 0;
