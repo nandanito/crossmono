@@ -118,3 +118,38 @@ target_link_libraries(MonoThemeSwitchTest PRIVATE
 )
 
 gtest_discover_tests(MonoThemeSwitchTest)
+
+# CrossPoint's tests declare ArduinoJson too. The first declaration wins, and that is this one, so it takes the version
+# from platformio.ini.
+file(STRINGS ${REPO_ROOT}/platformio.ini ARDUINOJSON_LINE REGEX "bblanchon/ArduinoJson @ [0-9]" LIMIT_COUNT 1)
+string(REGEX MATCH "[0-9]+[.][0-9]+[.][0-9]+" ARDUINOJSON_VERSION "${ARDUINOJSON_LINE}")
+if(NOT ARDUINOJSON_VERSION)
+  message(FATAL_ERROR "No ArduinoJson version found in platformio.ini")
+endif()
+FetchContent_Declare(arduinojson GIT_REPOSITORY https://github.com/bblanchon/ArduinoJson.git
+                     GIT_TAG v${ARDUINOJSON_VERSION} SOURCE_SUBDIR no-build)
+FetchContent_MakeAvailable(arduinojson)
+
+set(SD_CARD_MANAGER_DIR ${REPO_ROOT}/freeink-sdk/libs/hardware/SDCardManager)
+
+add_executable(MonoStoreBackupTest
+  StoreBackupTest.cpp
+  ${REPO_ROOT}/lib/Serialization/PersistableStore.cpp
+  ${SD_CARD_MANAGER_DIR}/src/SDCardManager.cpp
+)
+
+target_include_directories(MonoStoreBackupTest PRIVATE
+  ${CMAKE_CURRENT_SOURCE_DIR}/stubs/store_backup
+  ${SD_CARD_MANAGER_DIR}/test/host/stubs
+  ${SD_CARD_MANAGER_DIR}/include
+  ${REPO_ROOT}/lib/Serialization
+)
+
+target_include_directories(MonoStoreBackupTest SYSTEM PRIVATE ${arduinojson_SOURCE_DIR}/src)
+
+target_link_libraries(MonoStoreBackupTest PRIVATE
+  crosspoint_test_common
+  GTest::gtest_main
+)
+
+gtest_discover_tests(MonoStoreBackupTest)
