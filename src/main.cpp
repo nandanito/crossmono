@@ -61,6 +61,7 @@
 #include "mono/Cues.h"
 #include "mono/KeyChord.h"
 #include "mono/Model.h"
+#include "mono/theme/ThemeSwitch.h"
 #include "network/CrossPointWebServer.h"
 #include "platform/UsbSerialJtagHandoff.h"
 #include "sync/SyncEngine.h"
@@ -800,7 +801,8 @@ void setup() {
   if (gpio.hasTouch()) {
     SETTINGS.readerMenuStyle = CrossPointSettings::READER_MENU_TOOLBAR;
   }
-  SETTINGS.loadFromFile();
+  mono::presetTheme();  // CrossMono: our theme is the default; an older file is switched to it once (ADR 0017)
+  mono::switchThemeOnce(SETTINGS.loadFromFile());
   mono::beginCues();  // CrossMono: LED and sound cues (ADR 0014)
   // Push the saved timezone's POSIX rule into the clock (migrating the legacy
   // UTC-offset setting on first boot after the update).

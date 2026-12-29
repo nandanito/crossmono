@@ -11,8 +11,8 @@ section: the release page does not resolve links relative to the repository.
 
 ### Added
 
-- Settings → Display → UI Theme → CrossMono: CrossMono's own theme. It looks like Lyra and adds a navigation bar. Lyra is
-  still the default.
+- Settings → Display → UI Theme → CrossMono: CrossMono's own theme, and the new default. It looks like Lyra and adds a
+  navigation bar.
 - A navigation bar at the bottom of the screen, with the CrossMono theme: the screen's own Back button (Back, Cancel,
   Exit, or Resume on Home), Home, and the control center. On Home, the middle shows which model the device is,
   PaperMono or PaperMono-Lite, in place of the Home button. The bar is on lists, settings, popups and sub-screens in
@@ -23,6 +23,13 @@ section: the release page does not resolve links relative to the repository.
   the rotated orientations and in XTC books. When the bar appears or goes away, for example after a change of the theme
   or of this setting, each chapter is laid out again the next time it is opened. The reading position is
   kept, but Back from a link that was followed before the change can end a few pages away.
+
+### Changed
+
+- The CrossMono theme is the default. A device that updates is switched to it once, whatever its theme was, so its books
+  are laid out again once, too. To go back, choose Lyra or another theme under Settings → Display → UI Theme; that choice
+  stays. If CrossPoint, or a CrossMono older than 0.3.0, saves its settings on the same SD card in between, the switch
+  comes once more.
 
 ### Fixed
 

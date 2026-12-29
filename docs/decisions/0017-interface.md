@@ -280,3 +280,21 @@ three fast refreshes.
   screen finds no picture to lay over the page and shows our logo or the plain cover instead, there is none either.
 - **Also with Refresh Frequency on Never.** Never is about flashes while the device is in use. The sleep screen stays for
   hours, and CrossPoint cleans it on other boards whatever the setting says. Nandan decided this on 2026-12-26.
+
+## Addendum 2026-12-29: the default theme and the one-time switch
+
+Details from building it. The decision stands. The rule is in `src/mono/theme/ThemeSwitch.h`.
+
+- **How a device knows that it was not switched yet.** The setting Navigation Bar in Reader came with the theme. A settings
+  file without it was written before the theme, so the device takes the CrossMono theme, whatever theme the file names,
+  and saves both settings. There is no extra "already switched" setting.
+- **When there is no settings file, or it cannot be read,** the device starts with the CrossMono theme and saves nothing.
+  Otherwise one failed read would replace the user's settings with the defaults.
+- **If the save fails, or the power is cut while the new file is written,** the file on the card still counts as older, and the
+  next start switches again. One moment is not covered, here as in every save of the settings: between the two renames that
+  put the new file in place there is only a backup, and CrossPoint does not look for it when it loads.
+- **The switch comes again after CrossPoint, or a CrossMono older than 0.3.0, has saved its settings on the same card.** They
+  write only the settings they know, so the mark is gone, and with it the choice of the CrossMono theme, which they do not
+  know either.
+  Someone who had chosen Lyra has to choose it again. A mark outside the settings file would prevent that, but a USB
+  install erases the internal memory, and one more file on the card is not worth it for this case.

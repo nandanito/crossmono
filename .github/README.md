@@ -20,6 +20,9 @@ CrossMono is CrossPoint made for this one device. In 0.2.0 it adds:
   is low. A beep for low battery and a click for each key press are optional.
 - **Its own name on the network**: `http://crossmono.local/` and the `CrossMono-Reader` hotspot.
 
+Version 0.3.0, which is not out yet, adds **a visible way around by touch**: CrossMono's own theme, with a
+[navigation bar](#theme-and-navigation-bar-from-030) for Back, Home, the reader menu and the control center.
+
 Already in 0.1.0:
 
 - **One firmware for both models**, which detects the model when it starts.
@@ -96,6 +99,31 @@ CrossPoint devices. On CrossMono:
 
 Known problems are in the [issues](https://github.com/nandanito/crossmono/issues). For example, some on-screen
 buttons can be reached only by touch.
+
+### Theme and navigation bar (from 0.3.0)
+
+The CrossMono theme looks like CrossPoint's Lyra and adds a bar at the bottom of the screen:
+
+| Screen | Left | Middle | Right |
+|---|---|---|---|
+| Home | Resume, if there is a book to resume | the model, as a label | control center |
+| Lists, settings, popups | Back | Home | control center |
+| File browser at the top folder, Library | Home | empty | control center |
+| Page of an EPUB, TXT or Markdown book | Home; Back on a page that a link opened | Menu | control center |
+| A running download or connection, File Transfer while its server runs | Cancel or Exit | Home | empty |
+
+The control center has the light, night mode and a screen refresh. The bar is there only in the upright (Portrait)
+orientation, not in landscape or upside down, and not in XTC books. Swipes, the back arrow and the keys work as they do
+without it.
+
+- **Without the bar in books:** Settings → Reader → Navigation Bar in Reader. The page then has its full height.
+- **Without the bar at all:** Settings → Display → UI Theme → Lyra, or another of CrossPoint's themes. The model is then
+  shown only in About.
+
+The CrossMono theme is the default. A device that updates from an older version is switched to it once; if you then
+choose another theme, it stays. Only if CrossPoint, or a CrossMono older than 0.3.0, saves its settings on the same SD
+card in between, the switch comes once more, because they do not keep the settings they do not know. When the bar appears
+or goes away, each chapter is laid out again the next time you open it. Your place in the book is kept.
 
 ## Help and feedback
 
