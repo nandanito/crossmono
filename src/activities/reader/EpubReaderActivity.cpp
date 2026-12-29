@@ -1743,9 +1743,16 @@ bool EpubReaderActivity::isAtEndOfBook() const { return epub && currentSpineInde
 
 void EpubReaderActivity::onReturnFromEndOfBook() {
   if (epub && epub->getSpineItemsCount() > 0) {
+    if (section) {
+      // CrossMono: a chapter that is still loaded is on its last page. A jump would stay for the next chapter that is
+      // loaded (crosspoint-reader#5008).
+      nextPageNumber = section->currentPage;
+    } else {
+      nextPageNumber = 0;
+      pendingPageJump = std::numeric_limits<uint16_t>::max();
+    }
+    // Last: from here on the render task can load, draw and release the chapter.
     currentSpineIndex = epub->getSpineItemsCount() - 1;
-    nextPageNumber = 0;
-    pendingPageJump = std::numeric_limits<uint16_t>::max();
   }
 }
 
