@@ -125,7 +125,9 @@ partition table, so:
   CrossMono, and its **SD Card Firmware Update** with a CrossMono `.bin` would keep CrossPoint's partition table.
 
 CrossMono uses the same `.crosspoint` folder on the SD card, so your books, settings, reading progress and Wi-Fi
-networks stay. What the install erases is listed [above](#what-a-usb-install-erases).
+networks stay. What the install erases is listed [above](#what-a-usb-install-erases). One setting changes, from 0.3.0:
+CrossMono starts with its own theme, which has a navigation bar. Settings → Display → UI Theme brings CrossPoint's
+themes back.
 
 ## Coming from M5Stack's firmware
 

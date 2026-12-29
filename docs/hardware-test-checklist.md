@@ -156,3 +156,37 @@ LED cues are awake-only: the LED cannot light while the device sleeps.
 - [ ] Sleep while blue or green is on: the LED goes off with the sleep screen. Wake: the cues come back.
 - [ ] Night check: frontlight on, LED Cues Off, read a chapter: nothing lights or blinks.
 - [ ] Holding both keys to go Home with Sound = Alerts + Keys: at most a click or two, no beep sequence.
+
+### Interface (0.3.0)
+
+In Portrait with the CrossMono theme, unless an item says otherwise. The settings are on the SD card in
+`.crosspoint/settings.json`; Home → File Transfer → USB Drive shows the card on a computer. Keep a copy of the file before the
+first three items and put it back after them.
+
+- [ ] No settings file (rename it on the card): the device starts with the CrossMono theme, with the navigation bar and the
+      model name on Home.
+- [ ] A settings file from 0.2.2 or older (no `readerNavBar` in it): the first start switches to the CrossMono theme, and all
+      other settings are as before. The serial log of a development build says so once
+      (`Settings from before the CrossMono theme`).
+- [ ] After that, UI Theme = Lyra (Settings → Display): no bar anywhere, also after a restart. Back to CrossMono.
+- [ ] The bar shows, from left to right: Home: Resume, the model name, control center. Settings, a list, a popup: Back,
+      Home, control center. File browser at the top folder and Library: Home, empty, control center. A running
+      download: Cancel, Home, empty. File Transfer with the server running: Exit, Home, empty. On five of these screens,
+      each button does what it says at the first tap.
+- [ ] Settings → System → Model = PaperMono-Lite: Home shows "PaperMono-Lite" at once, in full. Back to Auto.
+- [ ] A tap on the bar never selects the row above it and never turns a page; a tap just above it does.
+- [ ] The control center opened from the bar closes with a tap below it, and the bar works again right after: on Home, in
+      Settings, in the image viewer and in a book.
+- [ ] Keyboard: every key of the lowest row works, also at its lower edge, and Back in the bar leaves the keyboard.
+- [ ] A book that was open before the update: the chapter is laid out again once, and the page starts at the same place or
+      shows the same sentence. Below the status bar, the bar has Home, Menu and control center, and hides no line of
+      text.
+- [ ] Both reader menu styles (Settings → Reader → Reader Menu Style): Menu opens the menu. In the toolbar, the tools at the
+      bottom open, never Home or the control center. After it closes, the bar works.
+- [ ] A page that a link or a footnote opened: Back in place of Home. It returns to the link, once, also on two quick taps.
+      After a page turn, Home is back.
+- [ ] Text selection in the last line of a page and the footnote picker: the bar has Back, and no line is hidden.
+- [ ] Settings → Reader → Navigation Bar in Reader off: the page has its full height and no bar. On again.
+- [ ] A book in each landscape orientation and upside down: no bar and no empty strip. An XTC book, if there is one: no bar.
+- [ ] Night mode in a book: the bar is white on black, and Menu works.
+- [ ] Edge swipes, the arrow in the header, both side keys and the two-key Home work as before.

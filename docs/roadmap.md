@@ -106,13 +106,13 @@ Acceptance criteria:
 
 The design is in [0017](decisions/0017-interface.md).
 
-- [ ] CrossMono theme, in our files: Lyra's layout with the navigation bar and the model badge. It is the default, and
+- [x] CrossMono theme, in our files: Lyra's layout with the navigation bar and the model badge. It is the default, and
       a device that updates switches to it once. It stays 1-bit and adds no grey refresh.
-- [ ] Visible touch navigation bar on every screen that has a hint strip (lists, settings, popups, sub-screens), and on
+- [x] Visible touch navigation bar on every screen that has a hint strip (lists, settings, popups, sub-screens), and on
       the reading page of EPUB, TXT and Markdown books, where a setting hides it.
-- [ ] Every screen can be left by a visible control, except the ones that 0017 names: the control center, XTC pages,
+- [x] Every screen can be left by a visible control, except the ones that 0017 names: the control center, XTC pages,
       rotated reading, the SD card error at boot, and busy states.
-- [ ] Model badge on Home, in the navigation bar.
+- [x] Model badge on Home, in the navigation bar.
 - [x] Opt-in "release candidate" update channel: shipped in `0.2.2`, so that 0.3.0's own candidates reach the devices
       that opted in ([0016](decisions/0016-patch-releases-and-candidate-channel.md)).
 

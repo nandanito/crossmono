@@ -107,3 +107,14 @@ target_link_libraries(MonoLinkPageTest PRIVATE
 )
 
 gtest_discover_tests(MonoLinkPageTest)
+
+add_executable(MonoThemeSwitchTest ThemeSwitchTest.cpp)
+
+target_include_directories(MonoThemeSwitchTest PRIVATE ${REPO_ROOT}/src)
+
+target_link_libraries(MonoThemeSwitchTest PRIVATE
+  crosspoint_test_common
+  GTest::gtest_main
+)
+
+gtest_discover_tests(MonoThemeSwitchTest)
