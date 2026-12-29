@@ -42,6 +42,12 @@ section: the release page does not resolve links relative to the repository.
   sleep screens, which keep the page on the panel.
 - Refresh Screen on a click of the power button did nothing that could be seen. It now cleans the whole panel, like the
   refresh tile in the control center. In night mode there is no clean refresh.
+- If the power went at the wrong moment while the settings were saved, the device started with the default settings, and
+  the next change replaced the old ones for good. It now reads them from the backup on the SD card. The same goes for
+  other data that is saved this way, for example Wi-Fi networks, recent books, OPDS servers, the KOReader login and
+  bookmarks.
+- After turning back from the end-of-book screen, the next jump to another chapter could end on its last page, for
+  example to a chapter chosen in Contents, or Back from a footnote.
 - The control center stayed on the screen after it was closed over a picture in the image viewer.
 - With a book turned to landscape, the letter keyboard covered the text field, for example when renaming a bookmark.
 - On the keyboard, a tap on the second line of a longer text could put the cursor in the first line.

@@ -7,6 +7,15 @@
 #include <cstring>
 #include <limits>
 
+namespace {
+// CrossMono: after an interrupted save only the backup is left, and readFile() reads it (crosspoint-reader#5006).
+bool hasBackup(const char* path) {
+  const String backup = String(path) + ".bak";
+  // Without memory for it the String is too short, and its c_str() can be null.
+  return backup.length() == strlen(path) + 4 && Storage.exists(backup.c_str());
+}
+}  // namespace
+
 bool PersistableStoreBase::writeDocToFile(const char* path, const JsonDocument& doc) {
   Storage.mkdir("/.crosspoint");
   String json;
@@ -24,7 +33,7 @@ bool PersistableStoreBase::writeDocToFile(const char* path, const JsonDocument& 
 }
 
 bool PersistableStoreBase::readDocFromFile(const char* path, JsonDocument& doc) {
-  if (!Storage.exists(path)) {
+  if (!Storage.exists(path) && !hasBackup(path)) {
     return false;  // Expected on first boot — not an error.
   }
   String json = Storage.readFile(path);
