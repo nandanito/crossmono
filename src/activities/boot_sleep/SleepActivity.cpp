@@ -31,6 +31,7 @@
 #include "fontIds.h"
 #include "images/MoonIcon.h"
 #include "mono/Brand.h"
+#include "mono/CleanRefresh.h"
 #include "mono/images/MonoLogo120.h"
 
 namespace {
@@ -1197,5 +1198,6 @@ void SleepActivity::renderLastScreenSleepScreen() const {
 
 void SleepActivity::renderBlankSleepScreen() const {
   renderer.clearScreen();
+  mono::cleanForSleep(renderer);  // CrossMono: the sleep screens that replace the picture start here
   renderer.displayBuffer(kSleepClean);
 }

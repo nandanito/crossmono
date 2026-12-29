@@ -88,7 +88,9 @@ Every screen must be possible to leave.
 - [ ] Turn 15 pages in night mode, switch it off in the control center and close it: the page flashes. In a development
       build, the serial log shows `gray=1 full=1` for it and no `forced=1`.
 - [ ] Covers and the sleep screen show grey correctly.
-- [ ] With the sleep screen set to Dark (the default) or Light, it shows the CrossMono logo and name.
+- [ ] With the sleep screen set to Dark (the default) or Light, it shows the CrossMono logo and name. Leave Home on the
+      screen for three minutes first: the screen flashes four times, and no traces of Home stay behind the logo, also with
+      Refresh Frequency = Never. Quick Resume does not flash.
 - [ ] Frontlight on, off and brightness steps.
 
 ## Battery

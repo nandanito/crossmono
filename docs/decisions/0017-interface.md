@@ -260,3 +260,23 @@ Details from building it. The decision stands.
   second case: pictures with no character between them in the file, not even a line break, share one text position, and
   the book then opens at the last of them.
 - **A page that cannot be read from the SD card shows an error without a bar.** The swipes and the keys leave it.
+
+## Addendum 2026-12-27: clean refreshes before sleep
+
+This replaces "the sleep screen" in the last sentence about half refreshes in the addendum of 2026-12-25. With Sleep Screen
+on Light, traces of the last screen stayed on the panel for the whole sleep: the popup, the blank frame and the logo were
+three fast refreshes.
+
+- **Four clean refreshes before the sleep screens that replace the whole picture:** Dark, Light, Custom, Cover, Cover +
+  Custom and None. They are done on the blank frame that CrossPoint draws between the popup and the picture. It takes about
+  1.2 seconds longer than before, and the screen flashes four times. The picture itself is drawn as before, and the grey
+  pass of a cover does not change.
+- **Why four.** One was not enough. After Home had been on the screen for three minutes, it could still be read faintly
+  behind the logo, on the evening of the test and the morning after. A picture that stands leaves more behind than one that
+  is replaced after seconds. Nandan compared four ways on the device on 2026-12-27, each after three minutes of Home. The
+  traces in his photos, measured with one clean refresh as 100, where an empty area gives 5: two clean refreshes 22, a
+  black and a white one 18, four 11. None of the flashes disturbed him.
+- **None for Quick Resume and the two transparent screens.** They keep the page on the panel on purpose. If a transparent
+  screen finds no picture to lay over the page and shows our logo or the plain cover instead, there is none either.
+- **Also with Refresh Frequency on Never.** Never is about flashes while the device is in use. The sleep screen stays for
+  hours, and CrossPoint cleans it on other boards whatever the setting says. Nandan decided this on 2026-12-26.
