@@ -9,6 +9,38 @@ section: the release page does not resolve links relative to the repository.
 
 ## [Unreleased]
 
+### Upstream
+
+- CrossPoint base: 2.1.0 (`67cd59b8`)
+- FreeInk SDK: `f588436f`, the commit CrossPoint 2.1.0 pins.
+- Changes in CrossPoint 2.1.0: <https://github.com/crosspoint-reader/crosspoint-reader/releases/tag/2.1.0>
+
+## [0.3.0-rc.1] - 2026-12-30
+
+The release candidate for 0.3.0: CrossMono's own interface, a theme with a visible navigation bar (under Added). What
+you see after the update:
+
+- **The CrossMono theme is on**, whatever your theme was. The device switches to it once. To go back, choose Lyra or
+  another theme under Settings → Display → UI Theme.
+- **Each chapter is laid out again once**, the first time you open it, because the bar takes some room on the page. Your
+  place in the book is kept.
+- **The bar is there only in the upright orientation**, and not in XTC books.
+
+This is a test build and may have bugs. The install page (<https://crossmono.github.io>) and Release Candidates offer it
+once our own first checks of it have passed.
+
+- **On 0.2.2:** turn on Settings → System → Release Candidates, then Check for Updates.
+- **On 0.2.0, 0.2.1 or a release candidate since 0.2.0-rc.2:** update to 0.2.2 over Wi-Fi first, then do the same.
+- **On 0.1.0 or 0.2.0-rc.1:** these cannot update over Wi-Fi. Install the test build from the install page or with
+  esptool.
+
+A USB install erases the Bluetooth pairings and the keys of protected books; books, settings and Wi-Fi networks on the SD
+card stay. A test build that does not start can only be repaired with a USB install.
+
+**Tested on the full PaperMono only.** The PaperMono-Lite has not been tested yet. If you have a Lite, you can now follow
+the test builds over Wi-Fi, too. Please tell us how it went in an issue
+(<https://github.com/nandanito/crossmono/issues/new/choose>).
+
 ### Added
 
 - Settings → Display → UI Theme → CrossMono: CrossMono's own theme, and the new default. It looks like Lyra and adds a
